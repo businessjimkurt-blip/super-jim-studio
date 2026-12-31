@@ -44,7 +44,7 @@ Render without posting: `NAME final hold`.
 | `hours_between_films` | the least time between two films on the same app |
 | `minutes_before_first_post` | how long after the render the first post may come at the earliest |
 | `apps` | which apps; the order only counts when the owner names a time himself |
-| `ai_label` | the apps that get the "made with AI" label. The owner does not want it on TikTok, and on YouTube nothing is chosen at all: title, description, public. (Zernio then tells YouTube "not made for kids", because YouTube wants an answer) |
+| `ai_label` | the apps that get the "made with AI" label. The owner wants it on no app (31 December 2026), so the list is empty; on YouTube nothing is chosen at all: title, description, public. (Zernio then tells YouTube "not made for kids", because YouTube wants an answer) |
 | `tiktok_agreed` | the owner confirmed on 31 December 2026 that he previews his films and agrees to them being posted. If he takes that back: `false` |
 | `accounts` | only if two accounts of one app are connected: `{"tiktok": "@name"}` |
 
