@@ -28,6 +28,8 @@ struct Key {
   std::optional<vec3> pressL, pressR;        // the index finger comes out and its tip goes to this 3D point (same space as `at`: car space for a driver). The next pose, hand or grip key takes the hand away
   std::optional<double> push;                // 0 = the fingertip waits 5 cm in front of the point, 1 = it presses
   std::optional<double> slam;                // 0..1: thrown back into the seat: cheeks and hair dragged back and flapping, arms pulled straight on the wheel. Add pose "slammed" for raised shoulders and the chin up
+  std::optional<double> tears;               // 0 none, 0.5 wet eyes and a first track, 1 tracks down to the jaw with drops running in them
+  std::optional<double> sob;                 // 0..1: crying shakes the body: shoulders jump, the head nods, the breath catches
 };
 struct ActorOpt {
   vec3 at; double base = 0, turn = 0.75;     // resting heading (radians, 0 = facing +z) and how much it swings to face the camera

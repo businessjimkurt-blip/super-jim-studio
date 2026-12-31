@@ -69,8 +69,9 @@ A key holds only what changes from second `t` on, over `dur` seconds:
 | `.yaw`, `.pitch`, `.tilt`, `.lean` | head: yaw -1.5 left to 1.5 right, pitch negative = up, tilt and lean in degrees |
 | `.browL`, `.browR` | lift one eyebrow; -26 holds a raised one down for a moment |
 | `.at = vec3{...}, .walk = 1` | walk there in `dur` seconds. 1.2 m a second is a stroll, 2 a hurry. Use `.ease = "linear"` |
-| `.talk = "calm"` | mouth moves until `"off"`. Also `happy`, `angry`, `shout`, `worried` |
+| `.talk = "calm"` | mouth moves until `"off"`. Also `happy`, `angry`, `shout`, `worried`, `cry`, `sobbing`, `grave` |
 | `.pop = 1` | the head jumps up and settles. For every fright |
+| `.tears`, `.sob` | crying: 0 to 1 each. Write them last in the key. `.tears = 0.25` wet eyes, 1 down to the jaw |
 | `.sweat`, `.shake`, `.squeeze`, `.wind` | drop at the temple, tremble, hands press the wheel, hair in the wind |
 | `.gripL`, `.gripR = vec3{...}` | the hand holds a point in the world: a mug, a door handle, a railing |
 | `.handL`, `.handR = vec2{...}` | hand target in figure units from the neck (100 units = 0.28 m) |

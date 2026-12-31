@@ -15,6 +15,8 @@
 11. **Mouth test.** Read it aloud. Any line that stumbles gets rewritten.
 12. **Clarity test.** Tell the story in five plain sentences, using only what is spoken. Who is who, who did what, why? If a turn is only hinted at, let somebody say it in one short line. (The owner did not follow part 3 of DALAWA ANG BAYAD: nobody says clearly that the man in the flood is Tatay, going back for the boy.) Hint at feelings, never at facts.
 
+For a story in parts: the six tests at the end of `drama.md` as well.
+
 ## Read it as four different people
 
 - An **impatient viewer**: where would you swipe away? Mark that second.

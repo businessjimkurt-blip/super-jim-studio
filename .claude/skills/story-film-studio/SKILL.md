@@ -17,6 +17,7 @@ One idea in, one finished Short out. You are the writer, the director, the anima
 |---|---|
 | every film | `reference/style.md`: what the owner taught. **It wins over every other file here** |
 | a script | `story/formula.md`, then `story/checklist.md`; rhythm: `story/bagoong.md`, `story/unggoy.md` |
+| a story in two or three parts, or real drama | `story/drama.md` as well: climax first, planted clues, the outburst |
 | voices | `reference/voices.md`, `story/voice_tags.md` |
 | scenes | `reference/scenes.md`; faces, poses, places: `names.md`; people: `cast_library.md`; functions: `api.md`; distances: `directing.md` |
 | sound | `reference/sound.md`, `music/README.md` |
@@ -31,7 +32,7 @@ Stops marked ✋: show it and wait for a yes.
 1. **Story.** Think of five ideas in private. Each needs five things: a phrase or object that returns three times (refrain); why it is funny first; what it really was; what the giver paid; how the narrator does the same at the end (echo). Take the strongest. If the owner gave an idea, keep its heart.
 2. **Script ✋** 200 to 255 words for 2 minutes, 90 for 45 seconds. First person, 3 to 9 words a sentence, one picture per sentence. The first line opens a question, the last line answers the first. Love is shown as work, money, waiting or a lie. **Feelings are hinted at, facts are said:** who, what and why must be clear to somebody who hears it once. Filipino is written the way a family talks, never translated. Pass every test in `story/checklist.md` before the owner sees it. Deliver: title, one sentence about it, the whole script in one code block, the silent last picture, the weakest point.
 3. **Voice ✋** Say how many ElevenLabs characters it costs and wait for a yes. A male hero always speaks with the voice "Kurt Jimson", `5NA1UBiRkutOtIn4rB60`; if it is missing, say so and wait. `VOICE say NAME_voice --language fil`. Speed 1.18, calm and serious lines 1.0.
-4. **Shot list.** One place = one shot = one gliding take, 6 to 20 seconds. No move for a new sentence. `shots.tsv`, then `FILM timing`.
+4. **Shot list.** One place = one shot = one gliding take, 6 to 20 seconds. No move for a new sentence. Only exception: the outburst, 6 to 9 short shots (`story/drama.md`, example `cookbook/breakdown.cpp`). `shots.tsv`, then `FILM timing`.
 5. **Scenes.** `SHORT new drive NAME --to films/NAME` for anything that travels, `seat` for people who talk. Keep `steady(...)` round every camera: it refuses stops, jerks and races. Vehicles and big things: `heroPath`. All eight words where the scene has a place for them.
 6. **Look.** `SHORT stills` for first, middle and last second of each shot. Open every picture, name the worst thing, fix it, look again. The list is below.
 7. **Sheet ✋** `SHORT sheet`.

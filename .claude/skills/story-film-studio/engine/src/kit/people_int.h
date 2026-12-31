@@ -53,7 +53,7 @@ Mouth mixMouth(const Mouth& a, const Mouth& b, double k);
 /** Round glasses. The lenses sit on the eyes, the arms run back to the ears. */
 struct Glasses { bool on = false; double r = 28, w = 3.7; std::string col = "#584b4d", tint = "#e4eef2"; bool dark = false; };
 /** Everything the face needs to know about the head it is on. */
-struct FaceView { double yaw = 0, pitch = 0, eyeX = 28, eyeY = 0, eyeS = 1, browY = 0, browTop = -1e9, mouthY = 0; vec2 gaze; double blink = 0, sweat = 0, sweatSize = 1, glassesAt = 1, lift = 0, time = 0, bold = 1; Glasses glasses; Rgba skin; double shades = 0, glint = -1, slam = 0; bool shadesHere = false; };   // shades: 0 none, 1 on the face, 1.25 slipped. shadesHere: draw them here (not in the hand)
+struct FaceView { double yaw = 0, pitch = 0, eyeX = 28, eyeY = 0, eyeS = 1, browY = 0, browTop = -1e9, mouthY = 0; vec2 gaze; double blink = 0, sweat = 0, sweatSize = 1, glassesAt = 1, lift = 0, time = 0, bold = 1; Glasses glasses; Rgba skin; double shades = 0, glint = -1, slam = 0; bool shadesHere = false; double tears = 0; };   // shades: 0 none, 1 on the face, 1.25 slipped. shadesHere: draw them here (not in the hand)
 void drawFace(Canvas& c, const Face& f, const FaceView& v);
 /** A point on the head ball (x, y in units, on the front half) after the head has turned. z < 0 = behind. */
 vec3 onHead(double x, double y, double yaw, double pitch, double r = 106);
@@ -120,7 +120,7 @@ struct Spine { double lean = 0, dy = 0, tilt = 0, hx = 0, hy = 0, yaw = 0, bodyY
 /** How a round ball has to be drawn on the paper so that the lens shows a circle: near the edge of a wide picture everything flat is stretched outward, a real ball is not. */
 struct Round { double a = 1, b = 0, c = 0, d = 1; };
 struct Fig {
-  Spine s; Face face; Round ballL, ballR; vec2 gaze; double sweat = 0, sweatSize = 1, blink = 0, glasses = 1, hairLag = 0, time = 0, browL = 0, browR = 0, wind = 0, squeeze = 0, bold = 1, tremor = 0, hairUp = 0; bool lap = false;  // bold: brows, mouth and pupils a little heavier when the head is small on screen
+  Spine s; Face face; Round ballL, ballR; vec2 gaze; double sweat = 0, sweatSize = 1, blink = 0, glasses = 1, hairLag = 0, time = 0, browL = 0, browR = 0, wind = 0, squeeze = 0, bold = 1, tremor = 0, hairUp = 0, tears = 0; bool lap = false;  // bold: brows, mouth and pupils a little heavier when the head is small on screen
  
   bool nearL = false, nearR = false, farL = false, farR = false, farLegL = false, farLegR = false, belt = false, holdL = false, holdR = false; int beltDir = 1; double ceiling = -1e9; vec2 wall;
   double flap = 0; double shades = 0, inHand = 0, glint = -1, slam = 0, close = 0, strut = 0, hat = 0; vec2 fingerL, fingerR; bool buckleBack = false;   // inHand: the right hand carries the sunglasses. slam: pressed back into the seat. close: 0 far away, 1 full-frame close-up (more hair detail). finger: from the middle of the hand to the tip of the index finger, (0, 0) = none. hat: 1 = wears one

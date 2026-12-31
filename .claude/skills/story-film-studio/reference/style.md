@@ -17,6 +17,7 @@ The owner's words: the camera zooms in, stops and zooms in again every time some
   - Things seen close need real detail: `peso()` is a coin with a rim and a number. Build the same for other things the camera goes close to. Hands must touch what they touch.
   - People are flat: go close to a hand from in front of its owner. From the side the hand slides into the wall or the seat and is cut off.
   - `steady(f, seconds)` refuses stops, jerks and moves that are too fast. Keep it in every take.
+- **Exception, the outburst:** 6 to 9 shots of 2 to 4 seconds, each from a new side, each still gliding, no fly-in (`cookbook/breakdown.cpp`). Calm takes before and after it.
 - Cut only for: another place, another time, a surprise that must appear at once, or a take longer than 20 seconds. After a cut inside the same place use `take(stops, until, false)`: no second fly-in, and a clearly different angle.
 - `arc`, `cam` and `cut2` fly in again at every shot. Use them only for the first shot in a new place. They caused the fault in DALAWA ANG BAYAD.
 - Sad scenes: `calm(xShot)`, the same path, slow and small.
@@ -77,6 +78,7 @@ From a video the owner sent: the same train, first a toy, then real. "Claude kno
 ## People
 
 - Filipino faces and places. Skin from fair to deep brown, mixed; this wins over "faces stay nearly white". No two people alike: `cast_library.md`.
+- **Crying:** faces `rage`, `wail`, `plead`, `cry`, `holdback`; talk `cry`, `sobbing`, and `grave` for serious talk without a grin; `.tears` 0 to 1 (tracks on the cheeks, drops run by themselves), `.sob` 0 to 1 (the body jerks). Never `angry`, `worried` or `shout` in a sad scene: they show rows of teeth, which look like a grin.
 - Mouths: `says(who, S(n), E(n))` only for the person whose voice speaks line n. Compare every `says` with the speaker in `script.tsv` before rendering: once Tatay mouthed Jepoy's thought.
 
 ## Voice
@@ -95,6 +97,7 @@ From a video the owner sent: the same train, first a toy, then real. "Claude kno
 - GitHub minutes: about 4 for each second of a full scene in final quality. A film of 2 minutes costs about 450; in a public repository they are free; in a private one the free plan has 2,000 a month. A job stops after 120 minutes, another reason for takes under 20 seconds.
 - **Watermark, in every film from TAWAD part 2 on** (the owner, 31 December 2026; TAWAD part 1 stays without). The account name `ABSURD BUT TRUE` is part of the world, never laid over the video: engraved in the side of the jeepney, carved into the counter, printed on a flour sack, the head of a newspaper, stamped on a metal plate. Every shot has one, on a thing that belongs there. Small but readable on a phone: about 15 to 25 % of the picture's width at its best moment. It takes the light and the shadow of the scene, stands outside the caption band (62 to 78 % of the height) and never beside the face or the object the shot is about. Check it in the stills.
 - A story in parts: each part ends on a question and opens with one sentence that brings a new viewer up to date.
+- **Climax first, and real tears** (the owner, 31 December 2026, about two films they sent): the most emotional moment of part 2 opens part 1, unexplained. The main character breaks down with full force: screams, cries, shakes. Not "sad face": see `story/drama.md`. Keep our own second meaning, humour and world; never copy their story or people.
 
 ## Ready to use
 

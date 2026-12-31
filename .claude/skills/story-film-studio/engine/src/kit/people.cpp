@@ -31,7 +31,7 @@ struct Acting {
 
   Frame play(double t) const {
     Pose P = poseOf(rest); Fig f; f.s = spineOf(*who, P); f.face = faceOf("deadpan"); flags(f, P); f.time = t;
-    Hold yaw, pitch, tilt, lean, sweat, shake, squeeze, wind, pop; vec2 dart; bool darting = false; Walk walk; HandHold hand[2]; Grip grip[2], press[2]; double push = 1, slam = 0, shades = 0, inHand = 0; std::string talk; double sweatFrom = -1; vec3 at = home; for (int i = 0; i < 2; i++) if (wheel[i]) grip[i] = {*wheel[i], P.seat ? 1.0 : 0.0};
+    Hold yaw, pitch, tilt, lean, sweat, shake, squeeze, wind, pop, tears, sob; vec2 dart; bool darting = false; Walk walk; HandHold hand[2]; Grip grip[2], press[2]; double push = 1, slam = 0, shades = 0, inHand = 0; std::string talk; double sweatFrom = -1; vec3 at = home; for (int i = 0; i < 2; i++) if (wheel[i]) grip[i] = {*wheel[i], P.seat ? 1.0 : 0.0};
     for (const Key& k : keys) {
       if (t < k.t) break; double body = reach(k, t, 1, 1), head = reach(k, t - (k.gaze && k.yaw && k.dur > 0 ? LEAD : 0), 0.85, 1), eyes = reach(k, t, 0.55, 0.3), look = reach(k, t, 0.5, 1.6), brow = reach(k, t, 0.75, 2.6), lips = reach(k, t, 0.6, 0.6);
       if (!k.pose.empty()) {
@@ -49,7 +49,7 @@ struct Acting {
       set(yaw, k.yaw, f.s.yaw, head); set(pitch, k.pitch, f.s.pitch, head); set(tilt, k.tilt, f.s.tilt, head); set(lean, k.lean, f.s.lean, body); set(sweat, k.sweat, 0, clamp(body)); if (k.sweat) { if (*k.sweat > 0 && sweatFrom < 0) sweatFrom = k.t; } set(shake, k.shake, 0, clamp(body));
       for (int i = 0; i < 2; i++) if (auto& h = i ? k.handR : k.handL) { vec2 from = hand[i].on > 0 ? hand[i].v : handOf(f.s, !i) - neckOf(*who, f.s); hand[i].v = from + (*h - from) * body; hand[i].on = 1; grip[i].on = lerp(grip[i].on, 0, clamp(body)); }
       for (int i = 0; i < 2; i++) if (auto& g = i ? k.gripR : k.gripL) { grip[i].p = grip[i].on > 0 ? mix(grip[i].p, *g, body) : *g; grip[i].on = lerp(grip[i].on, 1, clamp(body)); }
-      set(squeeze, k.squeeze, 0, clamp(body)); set(wind, k.wind, 0, clamp(body)); if (k.pop) { if (pop.on <= 0) pop.v = 0; pop.on = 1; pop.v = lerp(pop.v, *k.pop, k.dur > 0 ? popAt(t - k.t) : 1); }
+      set(tears, k.tears, 0, clamp(body)); set(sob, k.sob, 0, clamp(body)); set(squeeze, k.squeeze, 0, clamp(body)); set(wind, k.wind, 0, clamp(body)); if (k.pop) { if (pop.on <= 0) pop.v = 0; pop.on = 1; pop.v = lerp(pop.v, *k.pop, k.dur > 0 ? popAt(t - k.t) : 1); }
       if (k.dart) { double u = dartAt(t - k.t); dart = dart + (*k.dart - dart) * u; darting = darting || u > 0; } if (k.blink) f.blink = std::max(f.blink, blinkAt(t - k.t));
       if (k.shades) shades = lerp(shades, *k.shades, k.dur > 0 ? clamp(body, 0, 1.15) : 1); if (k.shadesInHand) inHand = k.dur > 0 ? lerp(inHand, *k.shadesInHand, clamp((t - k.t) / k.dur)) : *k.shadesInHand; if (k.glint > 0 && t < k.t + k.glint) f.glint = clamp((t - k.t) / k.glint, 0.001, 0.999); if (k.slam) slam = lerp(slam, *k.slam, body); if (k.push) push = lerp(push, *k.push, clamp(body));
       for (int i = 0; i < 2; i++) { const bool other = i ? (k.gripR || k.handR) : (k.gripL || k.handL); if (auto& g = i ? k.pressR : k.pressL) { press[i].p = press[i].on > 0.01 ? mix(press[i].p, *g, clamp(body, 0, 1.03)) : *g; press[i].on = lerp(press[i].on, 1, clamp(body)); } else if (other || !k.pose.empty()) press[i].on = lerp(press[i].on, 0, clamp(body)); }
@@ -60,7 +60,11 @@ struct Acting {
       }
     }
     f.hairUp = 9 * smoothstep(26, 37, -std::min(f.face.browL.y - f.browL, f.face.browR.y - f.browR)) + 11 * smoothstep(37, 46, -std::min(f.face.browL.y - f.browL, f.face.browR.y - f.browR));
-    f.squeeze = clamp(squeeze.v); f.wind = wind.v; finish(f, t, yaw, pitch, tilt, lean, shake, hand); f.s.hy -= pop.v * 6.2;                                 // 6.2 units = 3 % of a head
+    f.squeeze = clamp(squeeze.v); f.wind = wind.v; finish(f, t, yaw, pitch, tilt, lean, shake, hand); f.s.hy -= pop.v * 6.2; f.tears = tears.v;
+    if (sob.v > 0.01) {   // three quick jerks as the air goes out, then one long broken breath in: 1.5 s, never the same twice
+      const double c = t / 1.5 + seed, n = std::floor(c), u = c - n, big = 0.75 + 0.25 * std::sin(n * 12.9), jerk = u < 0.6 ? std::pow(std::fabs(std::sin(u / 0.6 * 3 * PI)), 0.8) * (1 - 0.5 * u) : 0, in = u >= 0.6 ? std::sin((u - 0.6) / 0.4 * PI) : 0, k = sob.v * big;
+      f.s.hy += k * (7 * jerk - 8 * in); f.s.pitch += k * (0.55 * jerk - 0.5 * in); f.s.tilt += k * (1.6 * std::sin(t * 9.1 + seed) + 2.2 * jerk * std::sin(n * 5)); f.s.lean += k * 1.8 * jerk;
+    }                                 // 6.2 units = 3 % of a head
     f.gaze = f.gaze + (darting ? dart - f.gaze : vec2{}) * dartWeight(t) + restless(t);
     f.sweatSize = sweat.on > 0 ? sweat.v : 1; if (sweatFrom >= 0) { double a = std::fmod(t - sweatFrom, 3.2); f.sweat = 0.3 * clamp(a / 0.26) + std::max(0.0, a - 0.26) * 0.66; }   // the drop swells in a quarter of a second, then runs down from brow to cheek in about 0.7 s
     if (!talk.empty()) { double b = std::floor(t * 8.5) / 8.5; f.face.mouth = mixMouth(mouthOf(talkMouth(talk, b - 0.01)), mouthOf(talkMouth(talk, b + 0.01)), clamp((t - b) / 0.05)); }

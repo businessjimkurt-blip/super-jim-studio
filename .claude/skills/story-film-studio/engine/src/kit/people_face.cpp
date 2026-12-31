@@ -55,8 +55,10 @@ const Eye& eyeOf(const std::string& name) {
     {"dizzyL", ball({.y = 13, .rx = 6.4, .ry = 6.6, .lid = 1, .lidY = 2, .lidLen = 42, .lidW = 5.4, .ring = 20, .glint = 0})}, {"dizzyR", ball({.y = 13, .rx = 5.2, .ry = 5.4, .lid = 0, .lidY = -14, .ring = 21.5, .glint = 0})},   // knocked silly: one lid hangs, the pupils do not agree
     {"sly", ball({.y = 15, .rx = 10.4, .ry = 13, .lidY = 11.6, .lidLen = 31, .lidW = 6, .lidTilt = 0.4, .cheek = 0.35, .cheekY = 27, .glint = 0})},        // self-pleased: heavy lids, half the eye gone
     {"cold", ball({.y = 15.4, .rx = 10.4, .ry = 11.6, .lidY = 10.6, .lidLen = 31, .lidW = 6.4, .lidTilt = 4.2, .glint = 0})},
+    {"wet", ball({.y = 15.5, .rx = 10, .ry = 14, .lidY = 6.5, .lidLen = 26, .lidW = 5.4, .lidTilt = -3, .glint = 4.6, .glintX = 3.2, .glintY = -4})},   // big and shining, the lid falls outward: crying, open
+    {"wetTense", ball({.y = 16, .rx = 9.6, .ry = 12.5, .lidY = 8.6, .lidW = 6, .lidTilt = 2.4, .glint = 4, .glintX = 3, .glintY = -2.6})},   // crying and furious
     {"terror", ball({.y = -8, .rx = 4.1, .ry = 4.3, .lid = 0, .lidY = -44, .ring = 25, .squash = 1.1, .glint = 0})},
-    {"arc", shape(EyeKind::Arc, 16, 31, 5.8)}, {"down", shape(EyeKind::Down, 15, 28, 5.4)}, {"closed", shape(EyeKind::Closed, 15, 28, 5.6)}, {"pinch", shape(EyeKind::Pinch, 14, 24, 5.6)},
+    {"arc", shape(EyeKind::Arc, 16, 31, 5.8)}, {"down", shape(EyeKind::Down, 15, 28, 5.4)}, {"closed", shape(EyeKind::Closed, 15, 28, 5.6)}, {"pinch", shape(EyeKind::Pinch, 14, 24, 5.6)}, {"pinchCry", shape(EyeKind::Down, 17, 32, 6.4)},
   };
   return pick(lib, name, "eye");
 }
@@ -67,6 +69,7 @@ std::array<Brow, 2> browsOf(const std::string& name) {
     {"up", {Brow{.y = -21, .rot = -7, .arch = 6}, Brow{.y = -21, .rot = 7, .arch = 6}}}, {"high", {Brow{.y = -28, .rot = -10, .arch = 8}, Brow{.y = -28, .rot = 11, .arch = 8}}},
     {"sad", {Brow{.y = -13, .rot = -22}, Brow{.y = -13, .rot = 22}}}, {"worry", {Brow{.x = 25, .y = -20, .rot = -32, .len = 35, .w = 10, .arch = 5}, Brow{.x = 25, .y = -20, .rot = 34, .len = 35, .w = 10, .arch = 5}}}, {"spot", {Brow{.x = 27, .y = -30, .rot = -7, .len = 36, .w = 10, .arch = 10}, Brow{.x = 27, .y = -30, .rot = 7, .len = 36, .w = 10, .arch = 10}}},
     {"angry", {Brow{.x = 24, .y = -4, .rot = 24, .len = 38, .w = 12}, Brow{.x = 24, .y = -4, .rot = -24, .len = 38, .w = 12}}},
+    {"grief", {Brow{.x = 25, .y = -17, .rot = -36, .len = 38, .w = 11, .arch = 3}, Brow{.x = 25, .y = -17, .rot = 36, .len = 38, .w = 11, .arch = 3}}},   // inner ends pulled right up
     {"stern", {Brow{.y = -7, .rot = 8}, Brow{.y = -8, .rot = -16}}},
     // one brow shot up, the other a flat line on the rim of the glasses: the distance between the two is the surprise. R / L = side of the picture that goes up
     {"raiseR", {Brow{.x = 27, .y = -6, .rot = 0, .len = 36, .arch = -1.6, .rest = 1}, Brow{.x = 29, .y = -46, .rot = 9, .len = 41, .w = 10.4, .arch = 13, .w0 = 5, .w1 = 5}}},
@@ -130,6 +133,12 @@ const Mouth& mouthOf(const std::string& name) {
     {"gritted", lips({{-20, 0}, {-18, -10}, {0, -11.5}, {18, -10}, {20, 0}}, {{-20, 0}, {-18, 10}, {0, 11.5}, {18, 10}, {20, 0}}, 52, 6, Inside::Grid, 4)},
     {"wave", penLine({{-15, 1}, {0, 0}, {15, 1}}, 4.6, 52, 3.4)}, {"squig", wobble()},
     {"chatter", trembling(lips({{-30, 1}, {-28, -10}, {-13, -12}, {13, -12}, {28, -10}, {30, 1}}, {{-30, 1}, {-28, 11}, {-13, 13}, {13, 13}, {28, 11}, {30, 1}}, 57, 6, Inside::Grid, 5), 2)},   // peak of the nerves: gritted teeth that tremble
+    // crying: the corners are pulled down and wide, no teeth in a row (a row of teeth reads as a grin)
+    {"wail", lips({{-25, 9, 1}, {-19, -11}, {0, -18}, {19, -11}, {25, 9, 1}}, {{-25, 9, 1}, {-17, 17}, {0, 14}, {17, 17}, {25, 9, 1}}, 57, 6, Inside::Open)},
+    {"wailBig", lips({{-29, 12, 1}, {-23, -14}, {0, -24}, {23, -14}, {29, 12, 1}}, {{-29, 12, 1}, {-21, 27}, {0, 25}, {21, 27}, {29, 12, 1}}, 60, 6.4, Inside::Open)},
+    {"yell", lips({{-22, 5}, {-20, -15}, {0, -22}, {20, -15}, {22, 5}}, {{-22, 5}, {-17, 22}, {0, 26}, {17, 22}, {22, 5}}, 57, 6, Inside::Open)},
+    {"quiver", trembling(penLine({{-17, 7}, {-9, -2.6}, {0, -4.4}, {9, -2.6}, {17, 7}}, 5.6, 55), 2.4)},
+    {"sobO", lips({{-13, 7, 1}, {-8, -5}, {0, -7.5}, {8, -5}, {13, 7, 1}}, {{-13, 7, 1}, {-7, 9}, {0, 7.5}, {7, 9}, {13, 7, 1}}, 56, 4, Inside::Open, 0)},
     {"frown", penLine({{-13, 4}, {-5, -2.6}, {4, -3}, {13, 3.6}}, 5.2)}, {"line", penLine({{-12, 0}, {0, 0.6}, {12, 0}}, 5)},
   };
   return pick(lib, name, "mouth");
@@ -147,6 +156,7 @@ static const std::map<std::string, Face>& faces() {
     {"deadpan", make("lid", "calm", "flat")}, {"happy", make("arc", "up", "open")}, {"content", make("arc", "soft", "smile")}, {"grin", make("smile", "soft", "grin")}, {"laugh", make("arc", "up", "laugh")}, {"smug", skinned(make("sly", "cocky", "smirkBig"), {.dimple = 1})}, {"shock", make("wideBig", "high", "gasp")},
     {"panic", make("wideBig", "worry", "gritted", true)}, {"angry", make("tense", "angry", "gritted")}, {"stern", make("lid", "stern", "pout")}, {"suspicious", make("doubt", "skeptic", "small")}, {"sad", make("half", "sad", "frown")}, {"tired", make("sleepy", "flat", "small")}, {"asleep", make("down", "calm", "drip")},
     {"wince", make("pinch", "angry", "gritted")}, {"relieved", make("closed", "up", "softSmile")}, {"wink", make("lid", "closed", "soft", "smirk")}, {"talk", make("bright", "calm", "laugh")},
+    {"cry", make("wet", "grief", "quiver")}, {"plead", make("wet", "grief", "sobO")}, {"wail", make("pinchCry", "grief", "wailBig")}, {"rage", skinned(make("wetTense", "angry", "yell"), {.crease = 1})}, {"holdback", make("wet", "sad", "quiver")},
     {"dazed", make("dizzyL", "dizzyR", "dizzy", "woozy")}, {"mean", skinned(make("cold", "evil", "sneer"), {.crease = 1, .dimple = 1})}, {"terror", skinned(make("terror", "horror", "scream"), {.jaw = 20})},
   };
   return lib;
@@ -155,7 +165,8 @@ const Face& faceOf(const std::string& name) { return pick(faces(), name, "face")
 std::vector<std::string> faceList() { std::vector<std::string> r; for (auto& q : faces()) r.push_back(q.first); return r; }
 std::string talkMouth(const std::string& mood, double t) {
   static const std::map<std::string, std::vector<std::string>> lib = {
-    {"calm", {"laugh", "flat", "open", "small", "gritted", "o"}}, {"happy", {"laugh", "open", "smile", "open", "grin"}}, {"angry", {"shout", "gritted", "shout", "frown", "gritted"}}, {"shout", {"shout", "gasp", "shout", "gritted"}}, {"worried", {"wave", "o", "open", "small", "gritted"}} };
+    {"calm", {"laugh", "flat", "open", "small", "gritted", "o"}}, {"happy", {"laugh", "open", "smile", "open", "grin"}}, {"angry", {"shout", "gritted", "shout", "frown", "gritted"}}, {"shout", {"shout", "gasp", "shout", "gritted"}}, {"worried", {"wave", "o", "open", "small", "gritted"}},
+    {"cry", {"yell", "wail", "sobO", "wailBig", "quiver", "yell", "wail"}}, {"sobbing", {"quiver", "sobO", "quiver", "sobO", "wail"}}, {"grave", {"small", "o", "frown", "sobO", "flat"}} };
   auto& m = pick(lib, mood, "way of talking"); int i = (int)(t * 8.5); return m[(i * 7 + (i >> 2)) % m.size()];   // about 8 mouth shapes a second, no lip-sync
 }
 /** Eyes of the same kind slide into each other; otherwise the old one squeezes shut and the new one opens, like a very fast blink. */
@@ -247,6 +258,23 @@ static void drawSweat(Canvas& c, double life, const FaceView& v) {
   c.restore();
 }
 
+// ------------------------------------------------------------------ drawing: tears
+/** Two wet tracks from the lower lids over the cheeks to the jaw, with drops that run down in them. k: 0..1 how far they have come. */
+static void drawTears(Canvas& c, double k, const FaceView& v) {
+  if (k <= 0.02) return;
+  for (int s : {-1, 1}) {
+    const double own = clamp(k * 1.25 - (s > 0 ? 0.18 : 0)), end = 0.98 * own; if (own <= 0.02) continue; const double y0 = 31 + v.eyeY, y1 = 97;
+    auto on = [&](double u) { return onHead(s * (v.eyeX + 3 + 9 * std::sin(u * 2.2) - 5 * u * u), lerp(y0, y1, u), v.yaw, v.pitch, 101); };
+    Pts p; for (int i = 0; i <= 14; i++) { vec3 q = on(end * i / 14.0); if (q.z > 6) p.push_back({q.x, q.y}); } if (p.size() < 3) continue;
+    penStroke(c, p, Rgba("rgba(86,132,168,.55)"), 7.2, 0.55); penStroke(c, p, Rgba("rgba(196,229,247,.88)"), 4.2, 0.5);
+    { Pts h; for (auto& q : p) h.push_back({q.x - 1.2, q.y}); penStroke(c, h, Rgba("rgba(255,255,255,.75)"), 1.6, 0.4); }
+    { vec3 q = onHead(s * v.eyeX, y0 - 3, v.yaw, v.pitch, 101); if (q.z > 10) ell(c, q.x, q.y, 10.5, 3.1, 0, fillInk(Rgba("rgba(206,235,250,.92)"))); }   // water standing on the lid
+    const double u = std::fmod(v.time / 1.15 + (s > 0 ? 0.45 : 0), 1.0), d = end * std::pow(u, 1.7); vec3 q = on(d); if (q.z > 8 && k > 0.3) {
+      const double a = smoothstep(0, 0.12, u) * (1 - smoothstep(0.93, 1, u)); c.save(); c.globalAlpha(c.globalAlpha() * a);
+      at(c, {.x = q.x, .y = q.y, .s = 0.62}, [&] { auto drop = [&] { curve(c, {{0, -17, 1}, {6.6, -3}, {8.6, 6}, {0, 14}, {-8.6, 6}, {-6.6, -3}}); }; drop(); paint(c, strokeInk(Rgba("#4d7f9f"), 4.5)); drop(); paint(c, fillInk(Rgba("#cfeafa"))); ell(c, -3, 5, 2.3, 3.8, 0.3, fillInk(Rgba("#ffffff"))); }); c.restore(); }
+  }
+}
+
 // ------------------------------------------------------------------ drawing: glasses
 struct Lens { double x, y, k, r; bool seen; };
 static void drawLensBack(Canvas& c, const Lens& q, const Glasses& g, double r, double white) {
@@ -303,6 +331,7 @@ void drawFace(Canvas& c, const Face& f, const FaceView& v) {
   vec3 m = onHead(f.mouth.l.x, f.mouth.l.y + mouthDrop(f, v), v.yaw, v.pitch); if (seen(m)) drawMouth(c, f.mouth, {m.x, m.y}, narrow(m, f.mouth.l.x), v.time, v.bold);
   });
   if (f.skin.crease > 0.05 || f.skin.dimple > 0.05 || v.slam > 0.05) onSkin([&] { drawSkin(c, f, v); });
+  if (v.tears > 0.02) onSkin([&] { drawTears(c, v.tears, v); });
   drawSweat(c, v.sweat, v);
 }
 }  // namespace rk::people
