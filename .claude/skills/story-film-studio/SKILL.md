@@ -50,7 +50,8 @@ Stops marked ✋: show it and wait for a yes.
 5. Near, middle and far things? No flat wall?
 6. Word by word: round edges, nothing moves alone, every surface has a name, one low sun, a true mirror image, air you can see, something small in the air, only fast parts blurred?
 7. Captions free: nothing important between 62 and 78 % of the height?
-8. Two neighbouring pictures the same? Then nothing happens there: shorten it or let them act.
+8. The account name is in the world once per shot, small, engraved or printed on a thing (see "Watermark" in `reference/style.md`)?
+9. Two neighbouring pictures the same? Then nothing happens there: shorten it or let them act.
 
 Five shots or more, or when asked: one agent per shot, then three fresh critics who edit nothing: a **stranger** who tells what happens, an **animator** (stiffness, feet, wheels, things that pop), an **editor** or **cameraman** (rushed, dead, badly framed). Five findings each. Fix what two of them name and every real error.
 
