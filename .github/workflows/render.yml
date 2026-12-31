@@ -61,8 +61,11 @@ jobs:
         env:
           FILM: ${{ steps.what.outputs.film }}
           HAS_KEY: ${{ secrets.ZERNIO_API_KEY != '' }}
+          BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          if [ "$HAS_KEY" != true ]; then echo "::notice::Rendered only, not posted: this repository has no secret ZERNIO_API_KEY yet"; exit 0; fi
+          if [ "$HAS_KEY" != true ]; then echo "::notice::Rendered only, not posted: posting is not set up yet (no secret ZERNIO_API_KEY)"; exit 0; fi
+          git fetch -q --depth 1 origin "$BRANCH"
+          git show FETCH_HEAD:posting.json > posting.json   # the switch as it is on the main branch
           python3 "$POST" check "films/$FILM" | tee check.txt
           grep '^post=' check.txt >> "$GITHUB_OUTPUT"
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends $PACKAGES
@@ -151,6 +154,8 @@ jobs:
           T="${FILM}_${QUALITY}"
           gh release view "$T" >/dev/null 2>&1 || gh release create "$T" --target "$GITHUB_SHA" --title "$FILM ($QUALITY)" --notes "Newest $QUALITY render of $FILM."
           gh release upload "$T" "$T.mp4" --clobber
+          W="films/$FILM/${FILM}_post.json"
+          if [ -f "$W" ]; then gh release upload "$T" "$W" --clobber; fi   # so that "Post a film" finds the title from any branch
   post:
     needs: [plan, join]
     if: needs.plan.outputs.post == 'yes'

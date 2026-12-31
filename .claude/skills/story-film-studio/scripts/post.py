@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
-"""Puts a finished film on the owner's TikTok, Instagram, Facebook and YouTube, each film at its own time. Python 3.9+, FFmpeg.
+"""Puts a finished film on the owner's TikTok, Instagram, Facebook and YouTube, one film a day, each app at its best hour. Python 3.9+, FFmpeg.
 
   post.py check  FILM_FOLDER             are title, description and hashtags ready? The last line is post=yes or post=no
-  post.py post   FILM_FOLDER FILM.mp4    checks the film, sets its loudness, plans it for the next free time
-                 --when "2027-01-05 19:00"   that time instead     --try   only show what would happen
-                 --anyway                    also with a fault in the film
-  post.py show                           what is planned, what is out, what failed
-  post.py cancel NAME                    takes a planned film out of the calendar
+  post.py post   FILM_FOLDER FILM.mp4    checks the film, sets its loudness, plans it for the next free day
+                 --when 2027-01-05           that day, each app at its hour
+                 --when "2027-01-05 19:00"   from that time on, half an hour between the apps
+                 --try   only show what would happen          --anyway   also with a fault in the film
+                 --from-render   a switch that is OFF is no error
+  post.py show                           the switch, what is planned, what is out, what failed
+  post.py cancel NAME                    takes a planned film out of the calendar (cancel --all: every planned film)
   post.py accounts                       which accounts are connected?
+  post.py best                           at which hours the owner's own videos got the most views
+  post.py switch on|off                  turns posting on or off in posting.json. On only with a key and a connected account
 
-FILM_FOLDER is films/NAME. The words are in films/NAME/NAME_post.json: title, description, hashtags (when: optional).
+FILM_FOLDER is films/NAME. The words are in films/NAME/NAME_post.json: title, description, hashtags (language and when: optional).
 The calendar is posting.json in the main folder. The key of Zernio is the environment variable ZERNIO_API_KEY.
 One film is posted once: a new render replaces what is still planned and leaves alone what is already out.
 """
-import argparse, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request, uuid
+import argparse, json, os, re, statistics, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request, uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -28,6 +32,9 @@ STATUS = {"scheduled": "planned", "publishing": "going out now", "published": "p
 OUT = ("published", "publishing", "partial")     # never sent a second time
 LOUD = -15.0                                     # LUFS, see reference/style.md
 REEL = 90                                        # seconds: Facebook takes longer films as an ordinary video
+STEP = 30                                        # minutes between the apps when the owner names a time himself
+READY = 20                                       # minutes a time must lie ahead: checking and uploading a film takes a while
+KEPT = 6                                         # days: Zernio does not say how long it keeps a film that waits
 said = []
 
 
@@ -67,24 +74,39 @@ def minutes(text):
 
 def settings():
     s = load("posting.json")
-    try:
-        s["zone"] = ZoneInfo(s["timezone"])
-    except Exception:
-        die(f"posting.json: there is no timezone {s.get('timezone')!r}. For the Philippines: Asia/Manila")
-    for key, allowed in (("apps", list(NAMES)), ("days", DAYS)):
-        bad = [x for x in s.get(key) or [None] if x not in allowed]
-        if bad:
-            die(f"posting.json: {key} may hold {', '.join(allowed)}, not {bad[0]!r}")
-        if len(set(s[key])) != len(s[key]):
-            die(f"posting.json: {key} holds something twice")
-    s["at"] = sorted(minutes(t) for t in s.get("times") or [None])
-    for key in ("minutes_between_apps", "minutes_before_first_post"):
+    bad = [x for x in s.get("apps") or [None] if x not in NAMES]
+    if bad or len(set(s["apps"])) != len(s["apps"]):
+        die(f"posting.json: apps holds {', '.join(NAMES)}, each once" + (f", not {bad[0]!r}" if bad else ""))
+    s["zones"] = {}
+    for language, zone in (s.get("viewers") or {}).items():
+        try:
+            s["zones"][language] = ZoneInfo(zone)
+        except Exception:
+            die(f"posting.json: there is no timezone {zone!r}. For the Philippines: Asia/Manila")
+    if s.get("language") not in s["zones"]:
+        die("posting.json: viewers needs a timezone for the usual language of the films")
+    s["home"] = ZoneInfo("Asia/Manila")          # the clock in every message to the owner
+    for key in ("minutes_before_first_post", "hours_between_films"):
         if not isinstance(s.get(key), int) or s[key] < 0:
             die(f"posting.json: {key} is a whole number, 0 or more")
-    s["spread"] = s["minutes_between_apps"] * (len(s["apps"]) - 1)
-    for a, b in zip(s["at"], [*s["at"][1:], s["at"][0] + 1440]):
-        if b - a <= s["spread"]:
-            die(f"posting.json: one film needs {s['spread']} minutes for all apps, so its times must lie further apart than that")
+    s["rounds"] = {}                             # weekday -> list of {app: minute of the day}, one entry for each film of that day
+    for day, hours in (s.get("week") or {}).items():
+        if day not in DAYS:
+            die(f"posting.json: a day is one of {', '.join(DAYS)}, not {day!r}")
+        lists = {}
+        for app in s["apps"]:
+            if app not in hours:
+                die(f"posting.json: {day} has no hour for {app}")
+            lists[app] = [minutes(x) for x in (hours[app] if isinstance(hours[app], list) else [hours[app]])]
+        n = len(lists[s["apps"][0]])
+        if not n or any(len(x) != n for x in lists.values()):
+            die(f"posting.json: on {day} every app needs the same number of hours")
+        for app, x in lists.items():
+            if any(b - a < s["hours_between_films"] * 60 for a, b in zip(x, x[1:])):
+                die(f"posting.json: on {day} the hours of {app} lie closer together than hours_between_films ({s['hours_between_films']})")
+        s["rounds"][DAYS.index(day)] = [{app: lists[app][i] for app in s["apps"]} for i in range(n)]
+    if not s["rounds"]:
+        die("posting.json: week is empty, so no film can ever go out")
     return s
 
 
@@ -95,7 +117,7 @@ def words(folder):
     if not f.is_file():
         die(f"{f} is missing. It holds the title, the description and the hashtags")
     w = load(f)
-    extra = set(w) - {"title", "description", "hashtags", "when"}
+    extra = set(w) - {"title", "description", "hashtags", "language", "when"}
     if extra:
         die(f"{f.name}: unknown entry {sorted(extra)[0]!r}")
     for key, most in (("title", 100), ("description", 1500)):
@@ -115,12 +137,10 @@ def words(folder):
     return name, w
 
 
-def local(text, zone):
-    try:
-        t = datetime.fromisoformat(text.strip())
-    except ValueError:
-        die(f"a date looks like 2027-01-05 19:00, not {text!r}")
-    return t if t.tzinfo else t.replace(tzinfo=zone)
+def language(s, name, w):
+    """The language of a film decides whose clock counts: the hours of posting.json are hours where the viewers live."""
+    code = w.get("language") or s["language"]
+    return code if code in s["zones"] else die(f"{name}_post.json: posting.json knows no viewers for the language {code!r}, only {', '.join(s['zones'])}")
 
 
 # ---------------------------------------------------------------- Zernio
@@ -213,19 +233,47 @@ def connected(s):
 
 
 # ---------------------------------------------------------------- the calendar
-def free_time(s, now, busy):
-    """The next time of posting.json at which nothing else goes out."""
-    first, spread = now + timedelta(minutes=s["minutes_before_first_post"]), timedelta(minutes=s["spread"])
-    day = now.astimezone(s["zone"]).date()
-    for n in range(366):
-        d = day + timedelta(days=n)
-        if DAYS[d.weekday()] not in s["days"]:
+# A slot says when a film goes out: "2027-01-05/0" = that day, each app at its hour (0 = first film of the day),
+# "2027-01-05 19:00" = the owner's own time in the Philippines, one app after the other.
+def hours_of(slot, s, zone, apps=None):
+    """app -> moment"""
+    if "/" in slot:
+        day, n = slot.split("/")
+        d = datetime.strptime(day, "%Y-%m-%d")
+        rounds = s["rounds"].get(d.weekday(), [])
+        if int(n) >= len(rounds):
+            return None                          # the week was changed since
+        return {app: d.replace(hour=m // 60, minute=m % 60, tzinfo=zone) for app, m in rounds[int(n)].items()}
+    t = datetime.strptime(slot, "%Y-%m-%d %H:%M").replace(tzinfo=s["home"])
+    return {app: t + timedelta(minutes=STEP * i) for i, app in enumerate(apps or s["apps"])}
+
+
+def asked(text, s):
+    """What the owner wrote -> slot"""
+    text = " ".join(str(text).split())
+    for form in ("%Y-%m-%d %H:%M", "%Y-%m-%d"):
+        try:
+            d = datetime.strptime(text, form)
+        except ValueError:
             continue
-        for m in s["at"]:
-            t = datetime(d.year, d.month, d.day, m // 60, m % 60, tzinfo=s["zone"])
-            if t >= first and not any(t - timedelta(minutes=1) <= b <= t + spread + timedelta(minutes=1) for b in busy):
-                return t
-    die("there is no free time within a year")
+        if "%H" in form:
+            return d.strftime(form)
+        return f"{d:%Y-%m-%d}/0" if d.weekday() in s["rounds"] else die(f"posting.json has no hours for a {d:%A}. Give a time too: {text} 19:00")
+    die(f"a date looks like 2027-01-05 or 2027-01-05 19:00, not {text!r}")
+
+
+def free_slot(s, zone, now, busy, apps):
+    """The next day of posting.json with room on all these apps. busy: app -> moments already taken."""
+    first, apart = now + timedelta(minutes=s["minutes_before_first_post"]), timedelta(hours=s["hours_between_films"])
+    today = now.astimezone(zone).date()
+    for n in range(-1, 366):
+        d = today + timedelta(days=n)
+        for i in range(len(s["rounds"].get(d.weekday(), []))):
+            slot = f"{d}/{i}"
+            t = hours_of(slot, s, zone)
+            if all(t[app] >= first and not any(abs(t[app] - b) < apart for b in busy.get(app, [])) for app in apps):
+                return slot
+    die("there is no free day within a year")
 
 
 def nice(t, zone):
@@ -286,12 +334,12 @@ def request(app, account, s, name, w, url, length, slot, t):
     """What Zernio is asked to do for one app."""
     tags, ai = " ".join(w["hashtags"]), app in (s.get("ai_label") or [])
     body = {"title": w["title"], "content": f"{w['title']}\n\n{w['description']}\n\n{tags}", "mediaItems": [{"type": "video", "url": url}],
-            "scheduledFor": t.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "timezone": s["timezone"],
-            "externalId": name, "metadata": {"film": name, "slot": slot.astimezone(timezone.utc).isoformat()}}
+            "scheduledFor": t.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "timezone": str(s["home"]),
+            "externalId": name, "metadata": {"film": name, "slot": slot, "when": w.get("when") or ""}}
     entry = {"platform": app, "accountId": account["_id"]}
     if app == "youtube":                         # upright and up to 3 minutes: YouTube makes it a Short by itself
         body["content"] = f"{w['description']}\n\n{tags}"
-        entry["platformSpecificData"] = {"title": w["title"], "visibility": "public", "madeForKids": bool(s.get("made_for_kids")), "containsSyntheticMedia": ai, "categoryId": "24", "defaultLanguage": s.get("language") or "fil", "defaultAudioLanguage": s.get("language") or "fil"}
+        entry["platformSpecificData"] = {"title": w["title"], "visibility": "public"}   # the owner: do not click anything there. The text goes along as the description
     elif app == "instagram":
         entry["platformSpecificData"] = {"shareToFeed": True, "isAiGenerated": ai}
     elif app == "facebook":
@@ -304,11 +352,18 @@ def request(app, account, s, name, w, url, length, slot, t):
 # ---------------------------------------------------------------- commands
 def cmd_check(a):
     s = settings()
+    on = s.get("on") is True
+    name = Path(a.folder).resolve().name
+    if not on and not (Path(a.folder) / f"{name}_post.json").is_file():
+        tell(f"{name}: no title yet. The switch is OFF, so the film is only rendered.")
+        print("post=no")
+        return
     name, w = words(a.folder)
-    if w.get("when"):
-        local(w["when"], s["zone"])
-    tell(f"{name}: {w['title']!r}, {len(w['hashtags'])} hashtags." + ("" if s.get("on") else " Posting is switched off in posting.json."))
-    print("post=" + ("yes" if s.get("on") else "no"))
+    zone = s["zones"][language(s, name, w)]
+    if w.get("when") and min(hours_of(asked(w["when"], s), s, zone).values()) < datetime.now(timezone.utc):
+        die(f"{name}_post.json: {w['when']} is over. Take out \"when\" or give a later day")
+    tell(f"{name}: {w['title']!r}, {len(w['hashtags'])} hashtags." + ("" if on else " The switch is OFF. It counts how it stands when the film is finished."))
+    print("post=yes")
 
 
 def cmd_accounts(a):
@@ -318,7 +373,7 @@ def cmd_accounts(a):
         if app in use:
             tell(f"{NAMES[app]}: connected as {use[app].get('username') or use[app].get('displayName')}")
         elif not any(x.startswith(NAMES[app]) for x in wrong):
-            tell(f"{NAMES[app]}: not connected, so it is left out")
+            tell(f"{NAMES[app]}: not connected on zernio.com, so it is left out")
     if "tiktok" in s["apps"] and not s.get("tiktok_agreed"):
         tell("TikTok: waits for the owner's yes (tiktok_agreed in posting.json)")
     for x in wrong:
@@ -326,15 +381,51 @@ def cmd_accounts(a):
     return 1 if wrong else 0
 
 
+def switched_on():
+    """The switch as it stands on the main branch at this moment. A film takes minutes to upload, and the owner may turn it off meanwhile."""
+    branch = os.environ.get("POSTING_BRANCH")
+    if not branch:
+        return load("posting.json").get("on") is True
+    for cmd in (["git", "fetch", "-q", "--depth", "1", "origin", branch], ["git", "show", "FETCH_HEAD:posting.json"]):
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode:
+            die(f"the switch cannot be read, so nothing is planned: {r.stderr.strip()[-200:]}")
+    try:
+        return json.loads(r.stdout).get("on") is True
+    except ValueError:
+        die("posting.json on the main branch is not valid, so nothing is planned")
+
+
+def too_late(app, p):
+    """True when a planned post is out, on its way or about to go. Then it stays as it is, or the film might go out twice."""
+    code, answer = call("GET", f"/v1/posts/{p['_id']}")
+    if code == 404:
+        return False
+    if code != 200:
+        die(f"Zernio answered {code}: {why(answer)}")
+    now = answer.get("post") or answer
+    t = moment(now.get("scheduledFor"))
+    ahead = timedelta(minutes=16 if app == "youtube" else 2)     # YouTube gets its film up to 15 minutes early
+    return now.get("status") in OUT or bool(now.get("status") == "scheduled" and t and t - datetime.now(timezone.utc) < ahead)
+
+
 def cmd_post(a):
     s, now = settings(), datetime.now(timezone.utc)
+    name = Path(a.folder).resolve().name
+    if not a.dry and not switched_on():
+        if a.from_render:
+            tell(f"The switch is OFF: {name} is finished, but not planned. Later: turn the switch ON, then Post a film, post, {name}.")
+            return 0
+        die("the switch is OFF, nothing was planned. Turn it on first: Actions, Posting switch")
     name, w = words(a.folder)
     film = Path(a.film)
     if not film.is_file():
         die(f"there is no film {film}")
-    if not s.get("on") and not a.dry:
-        die("posting is switched off in posting.json (on: false)")
+    zone = s["zones"][language(s, name, w)]
     use, wrong = connected(s)
+    for app in s["apps"]:
+        if app not in use and not any(x.startswith(NAMES[app]) for x in wrong):
+            tell(f"{NAMES[app]}: not connected on zernio.com, so it is left out.")
     if "tiktok" in use and not s.get("tiktok_agreed"):
         del use["tiktok"]
         tell("TikTok is left out: it wants the owner to agree first (tiktok_agreed in posting.json).")
@@ -345,32 +436,51 @@ def cmd_post(a):
     for p in posts(externalId=name):
         for q in p.get("platforms", []):
             old.setdefault(q["platform"], []).append(p)
-    todo = [app for app in s["apps"] if app in use and not any(p["status"] in OUT for p in old.get(app, []))]
+    todo = []
     for app in s["apps"]:
-        if app in use and app not in todo:
-            tell(f"{NAMES[app]}: {name} is already out, not sent again.")
-    planned = [p for app in todo for p in old.get(app, [])]
+        if app in use and any(p["status"] in OUT or (p["status"] == "scheduled" and too_late(app, p)) for p in old.get(app, [])):
+            tell(f"{NAMES[app]}: {name} is already out or about to go, not sent again.")
+        elif app in use:
+            todo.append(app)
     if not todo:
         for x in wrong:
             tell(x)
         return 1 if wrong else 0
 
-    late = {app: timedelta(minutes=s["minutes_between_apps"] * s["apps"].index(app)) for app in todo}
-    wish = a.when or w.get("when")
+    # When? The owner's wish, or else the time an app already had, or else the day of this film, or else the next free day.
+    soon, at, slots = now + timedelta(minutes=READY), {}, {}
+    known = [p.get("metadata") or {} for q in old.values() for p in q]
+    wish = a.when or (w.get("when") if w.get("when") not in [m.get("when") for m in known] else None)
     if wish:
-        slot = local(wish, s["zone"])
-        if slot + min(late.values()) < now + timedelta(minutes=10):
-            if a.when or not planned:
-                die(f"{nice(slot, s['zone'])} is over or too close. Give a later time")
-            wish = None
-    if not wish:                                 # a new render keeps the time the film already had
-        keep = {moment((p.get("metadata") or {}).get("slot")) for p in planned if p["status"] == "scheduled"} - {None}
-        slot = min(keep) if keep else None
-        if not slot or slot + min(late.values()) < now + timedelta(minutes=10):
-            mine = {p["_id"] for p in planned}
-            busy = [t for p in posts(since=now - timedelta(days=1), status="scheduled,publishing,published,partial,pending_approval") if p["_id"] not in mine
-                    for t in [p["time"], *(moment(q.get("scheduledFor")) for q in p.get("platforms", []))] if t]
-            slot = free_time(s, now, busy)
+        slot = asked(wish, s)
+        t = hours_of(slot, s, zone, todo)
+        if min(t[app] for app in todo) >= soon:
+            at, slots = {app: t[app] for app in todo}, dict.fromkeys(todo, slot)
+        elif a.when:
+            die(f"{wish} is over or too close, some apps could not follow. Give a later day or time")
+        else:
+            tell(f"{wish} is over or too close, so the film takes the next free day.")
+    if not at:
+        for app in todo:
+            for p in old.get(app, []):
+                if p["status"] == "scheduled" and p["time"] and p["time"] >= soon:
+                    at[app], slots[app] = p["time"], (p.get("metadata") or {}).get("slot") or f"{p['time'].astimezone(s['home']):%Y-%m-%d %H:%M}"
+        for slot in sorted({m["slot"] for m in known if m.get("slot")}):
+            for app, t in (hours_of(slot, s, zone) or {}).items():
+                if app in todo and app not in at and t >= soon:
+                    at[app], slots[app] = t, slot
+        rest = [app for app in todo if app not in at]
+        if rest:
+            mine, busy = {p["_id"] for app in todo for p in old.get(app, [])}, {}
+            for p in posts(since=now - timedelta(days=2), status="scheduled,publishing,published,partial,pending_approval"):
+                for q in p.get("platforms", []) if p["_id"] not in mine else []:
+                    t = moment(q.get("scheduledFor")) or p["time"]
+                    if t:
+                        busy.setdefault(q["platform"], []).append(t)
+            slot = free_slot(s, zone, now, busy, rest)
+            t = hours_of(slot, s, zone)
+            for app in rest:
+                at[app], slots[app] = t[app], slot
 
     with tempfile.TemporaryDirectory() as tmp:
         length = seconds(film)
@@ -382,27 +492,38 @@ def cmd_post(a):
             die("nothing was posted. Repair the film and render it again, or post it anyway")
         if a.dry:
             for app in todo:
-                tell(f"{NAMES[app]}: would go out {nice(slot + late[app], s['zone'])}")
-                print(json.dumps(request(app, use[app], s, name, w, "https://example.com/film.mp4", length, slot, slot + late[app]), ensure_ascii=False, indent=1))
+                tell(f"{NAMES[app]}: would go out {nice(at[app], s['home'])}")
+                print(json.dumps(request(app, use[app], s, name, w, "https://example.com/film.mp4", length, slots[app], at[app]), ensure_ascii=False, indent=1))
             return 1 if wrong else 0
         url = upload(ready)
 
-    for app in todo:
-        t, stuck = slot + late[app], False
+    for app in sorted(todo, key=at.get):
+        t, stuck = at[app], False
+        if not switched_on():                    # asked again before every single app
+            die("the switch was turned OFF meanwhile. " + ("The apps above are planned already: OFF and cancel takes them out" if app != min(todo, key=at.get) else "Nothing was planned"))
+        if t - datetime.now(timezone.utc) < timedelta(minutes=2):      # Zernio would send it out at once
+            wrong.append(f"{NAMES[app]}: its time went by during the upload. Run post again, then it gets a new one")
+            continue
         for p in old.get(app, []):               # out of the calendar first, so that nothing can go out twice
+            if p["status"] == "scheduled" and too_late(app, p):
+                tell(f"{NAMES[app]}: the film planned before is going out right now and stays.")
+                stuck = True
+                continue
             code, answer = call("DELETE", f"/v1/posts/{p['_id']}")
             if code not in (200, 204, 404):
                 wrong.append(f"{NAMES[app]}: the old plan could not be removed, so nothing new was planned: {why(answer)}")
                 stuck = True
         if stuck:
             continue
-        code, answer = call("POST", "/v1/posts", body=request(app, use[app], s, name, w, url, length, slot, t), again=str(uuid.uuid4()))
+        code, answer = call("POST", "/v1/posts", body=request(app, use[app], s, name, w, url, length, slots[app], t), again=str(uuid.uuid4()))
         if code in (200, 201):
-            tell(f"{NAMES[app]}: planned for {nice(t, s['zone'])}")
+            tell(f"{NAMES[app]}: planned for {nice(t, s['home'])}")
             for x in answer.get("warnings") or []:
                 tell(f"{NAMES[app]}, note: {x if isinstance(x, str) else json.dumps(x, ensure_ascii=False)}")
         else:
             wrong.append(f"{NAMES[app]}: not planned ({code}): {why(answer)}")
+    if max(at.values()) - now > timedelta(days=KEPT):
+        tell(f"That is more than {KEPT} days ahead. To be safe run Post a film, post, {name} again a day or two before: it sends the film anew and keeps the time.")
     tell(f"Title: {w['title']}")
     for x in wrong:
         tell(x)
@@ -411,6 +532,7 @@ def cmd_post(a):
 
 def cmd_show(a):
     s, now = settings(), datetime.now(timezone.utc)
+    tell("The switch is " + ("ON." if s.get("on") is True else "OFF: no new film is planned."))
     rows = [p for p in posts(since=now - timedelta(days=a.days)) if p["time"] and p["status"] in STATUS]
     if not rows:
         tell("Nothing is planned.")
@@ -418,13 +540,19 @@ def cmd_show(a):
         for q in p.get("platforms", []):
             state = q.get("status") if q.get("status") in ("published", "failed") else p["status"]
             t = moment(q.get("scheduledFor")) or p["time"]
-            tell(f"{nice(t, s['zone'])}  {NAMES.get(q['platform'], q['platform'])}  {STATUS.get(state, state)}  {p.get('externalId') or ''}  {p.get('title') or ''}  {q.get('platformPostUrl') or q.get('errorMessage') or ''}".rstrip())
+            tell(f"{nice(t, s['home'])}  {NAMES.get(q['platform'], q['platform'])}  {STATUS.get(state, state)}  {p.get('externalId') or ''}  {p.get('title') or ''}  {q.get('platformPostUrl') or q.get('errorMessage') or ''}".rstrip())
     return 0
 
 
 def cmd_cancel(a):
-    found, bad = posts(externalId=a.name), 0
-    if not found:
+    if bool(a.name) == a.all:
+        die("give the name of one film, or --all")
+    found, bad = posts(**({"status": "scheduled"} if a.all else {"externalId": a.name})), 0
+    if a.all:                                    # only films of this studio, not what the owner planned himself
+        found = [p for p in found if (p.get("metadata") or {}).get("film")]
+        if not found:
+            tell("Nothing was planned.")
+    elif not found:
         die(f"there is no film {a.name} in the calendar")
     for p in found:
         app = ", ".join(NAMES.get(q["platform"], q["platform"]) for q in p.get("platforms", []))
@@ -433,18 +561,74 @@ def cmd_cancel(a):
             continue
         code, answer = call("DELETE", f"/v1/posts/{p['_id']}")
         bad += code not in (200, 204, 404)
-        tell(f"{app}: " + ("taken out of the calendar" if code in (200, 204, 404) else f"could not be taken out: {why(answer)}"))
+        tell(f"{p.get('externalId')}, {app}: " + ("taken out of the calendar" if code in (200, 204, 404) else f"could not be taken out: {why(answer)}"))
     return 1 if bad else 0
+
+
+def cmd_best(a):
+    """The middle number of views for each part of the day. Middle, not average: one viral film must not decide it."""
+    s, now = settings(), datetime.now(timezone.utc)
+    use, wrong = connected(s)
+    zone, all_days = s["zones"][s["language"]], timedelta(days=a.days)
+    for app in s["apps"]:
+        if app not in use:
+            continue
+        views, cursor = {}, None
+        while True:
+            code, page = call("GET", "/v1/metrics/posts", {"accountId": use[app]["_id"], "fromDate": f"{now - all_days:%Y-%m-%d}", "toDate": f"{now:%Y-%m-%d}", "limit": 100, **({"cursor": cursor} if cursor else {})})
+            if code != 200:
+                wrong.append(f"{NAMES[app]}: no numbers ({code}): {why(page)}")
+                break
+            for r in page.get("data", []):
+                t, m = moment(r.get("publishedAt")), r.get("metrics") or {}
+                seen = m.get("views") if m.get("views") is not None else m.get("impressions")
+                if t and seen is not None and now - t >= timedelta(days=7):      # younger ones are still growing
+                    views.setdefault(t.astimezone(zone).hour // 3, []).append(seen)
+            cursor = (page.get("pagination") or {}).get("nextCursor")
+            if not cursor:
+                break
+        total = sum(map(len, views.values()))
+        parts = sorted(((statistics.median(v), k, len(v)) for k, v in views.items() if len(v) >= 4), reverse=True)
+        tell(f"{NAMES[app]}: {total} videos older than a week" + ("" if parts else ". Too few to say anything: at least 4 in the same part of the day are needed"))
+        for mid, k, n in parts:
+            tell(f"{NAMES[app]}: {k * 3:02d}:00 to {k * 3 + 3:02d}:00  middle {mid:,.0f} views, {n} videos")
+        if 0 < total < 20:
+            tell(f"{NAMES[app]}: with fewer than 20 videos this is a hint, not a result")
+    for x in wrong:
+        tell(x)
+    return 1 if wrong else 0
+
+
+def cmd_switch(a):
+    on = a.to == "on"
+    if on:                                       # OFF must work even with a mistake elsewhere in posting.json
+        s = settings()
+        use, wrong = connected(s)
+        for x in wrong:
+            tell(x)
+        if not use:
+            die("the switch stays OFF: no account is connected on zernio.com yet")
+        tell("Connected: " + ", ".join(NAMES[app] for app in s["apps"] if app in use))
+        left = [NAMES[app] for app in s["apps"] if app not in use]
+        if left:
+            tell("Left out until connected: " + ", ".join(left))
+    f = Path("posting.json")
+    text, n = re.subn(r'("on"\s*:\s*)(true|false)', rf"\g<1>{str(on).lower()}", f.read_text(encoding="utf-8"), count=1)
+    if n != 1:
+        die("the entry on was not found in posting.json")
+    f.write_text(text, encoding="utf-8")
 
 
 def main():
     q = argparse.ArgumentParser(prog="post.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     c = q.add_subparsers(dest="cmd", required=True)
     s = c.add_parser("check"); s.add_argument("folder"); s.set_defaults(run=cmd_check)
-    s = c.add_parser("post"); s.add_argument("folder"); s.add_argument("film"); s.add_argument("--when", default=""); s.add_argument("--try", dest="dry", action="store_true"); s.add_argument("--anyway", action="store_true"); s.set_defaults(run=cmd_post)
+    s = c.add_parser("post"); s.add_argument("folder"); s.add_argument("film"); s.add_argument("--when", default=""); s.add_argument("--try", dest="dry", action="store_true"); s.add_argument("--anyway", action="store_true"); s.add_argument("--from-render", action="store_true"); s.set_defaults(run=cmd_post)
     s = c.add_parser("show"); s.add_argument("--days", type=int, default=3, help="how many days back"); s.set_defaults(run=cmd_show)
-    s = c.add_parser("cancel"); s.add_argument("name"); s.set_defaults(run=cmd_cancel)
+    s = c.add_parser("cancel"); s.add_argument("name", nargs="?", default=""); s.add_argument("--all", action="store_true"); s.set_defaults(run=cmd_cancel)
     s = c.add_parser("accounts"); s.set_defaults(run=cmd_accounts)
+    s = c.add_parser("best"); s.add_argument("--days", type=int, default=90, help="how many days back, at most 365"); s.set_defaults(run=cmd_best)
+    s = c.add_parser("switch"); s.add_argument("to", choices=["on", "off"]); s.set_defaults(run=cmd_switch)
     a = q.parse_args()
     code = a.run(a)
     summary()

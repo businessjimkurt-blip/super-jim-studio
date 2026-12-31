@@ -36,7 +36,7 @@ Stops marked ✋: show it and wait for a yes.
 6. **Look.** `SHORT stills` for first, middle and last second of each shot. Open every picture, name the worst thing, fix it, look again. The list is below.
 7. **Sheet ✋** `SHORT sheet`.
 8. **Sound.** `SOUND check films/NAME`. Reuse `music/soft_piano.mp3` when it fits: free.
-9. **Words, then render.** Preview if the owner wants one. Before the final: write title, description and hashtags into `films/NAME/NAME_post.json` by yourself and run `POST check films/NAME`; the final film posts itself. Then final. Fast is the standard; `--best` only when asked. Up to about 30 seconds of film renders in the session (about a minute for each second), longer films on GitHub. A film rendered in the session is not posted: push `NAME final` for that.
+9. **Words, then render.** Preview if the owner wants one. Before the final: write title, description and hashtags into `films/NAME/NAME_post.json` by yourself and run `POST check films/NAME`; the final film posts itself if the owner has the switch ON. Then final. Fast is the standard; `--best` only when asked. Up to about 30 seconds of film renders in the session (about a minute for each second), longer films on GitHub. A film rendered in the session is not posted: push `NAME final` for that.
 10. **Check and hand over.** `QC FILM.mp4 --sheet sheet.jpg` and `FILM pace`. Fix every FAULT. Send the mp4 with the title, the description, the hashtags and the time it goes out on each app (`POST show`, or the run "Post" on GitHub). Say what you could not check: you cannot hear.
 
 **Autopilot** ("autopilot", "make the next one from topics.md"): only the script waits for a yes, and at most 2,500 ElevenLabs characters are used without asking. Everything else you decide and check.

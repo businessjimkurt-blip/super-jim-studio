@@ -1,14 +1,20 @@
 {
-  "on": true,
-  "timezone": "Asia/Manila",
-  "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
-  "times": ["19:00"],
-  "apps": ["tiktok", "instagram", "facebook", "youtube"],
-  "minutes_between_apps": 30,
-  "minutes_before_first_post": 60,
+  "on": false,
   "language": "fil",
-  "ai_label": ["tiktok", "instagram", "facebook"],
-  "made_for_kids": false,
-  "tiktok_agreed": false,
+  "viewers": { "fil": "Asia/Manila", "en": "America/New_York" },
+  "week": {
+    "mon": { "instagram": "19:00", "tiktok": "19:30", "youtube": "20:00", "facebook": "21:00" },
+    "tue": { "tiktok": "18:00", "instagram": "19:00", "facebook": "19:30", "youtube": "20:00" },
+    "wed": { "instagram": "18:00", "facebook": "18:30", "tiktok": "19:00", "youtube": "19:30" },
+    "thu": { "instagram": "09:00", "tiktok": "19:00", "youtube": "19:30", "facebook": "20:00" },
+    "fri": { "facebook": "08:00", "tiktok": "18:00", "youtube": "18:30", "instagram": "22:00" },
+    "sat": { "tiktok": "17:00", "youtube": "19:00", "instagram": "21:00", "facebook": "22:00" },
+    "sun": { "facebook": "10:00", "youtube": "19:00", "tiktok": "20:00", "instagram": "21:00" }
+  },
+  "apps": ["tiktok", "instagram", "facebook", "youtube"],
+  "hours_between_films": 8,
+  "minutes_before_first_post": 60,
+  "ai_label": ["instagram", "facebook"],
+  "tiktok_agreed": true,
   "accounts": {}
 }
