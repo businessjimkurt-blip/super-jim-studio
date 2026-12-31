@@ -93,6 +93,7 @@ From a video the owner sent: the same train, first a toy, then real. "Claude kno
 - Look for black and frozen frames, then send each part as soon as it is ready.
 - One wrong scene needs no new film: `SHORT shot FILM.cpp NAME` in the session (about 7 minutes for 8 seconds in full size), then put it in at its frame. Compare frames to find the exact place.
 - GitHub minutes: about 4 for each second of a full scene in final quality. A film of 2 minutes costs about 450; in a public repository they are free; in a private one the free plan has 2,000 a month. A job stops after 120 minutes, another reason for takes under 20 seconds.
+- **Watermark, in every film from TAWAD part 2 on** (the owner, 31 December 2026; TAWAD part 1 stays without). The account name `ABSURD BUT TRUE` is part of the world, never laid over the video: engraved in the side of the jeepney, carved into the counter, printed on a flour sack, the head of a newspaper, stamped on a metal plate. Every shot has one, on a thing that belongs there. Small but readable on a phone: about 15 to 25 % of the picture's width at its best moment. It takes the light and the shadow of the scene, stands outside the caption band (62 to 78 % of the height) and never beside the face or the object the shot is about. Check it in the stills.
 - A story in parts: each part ends on a question and opens with one sentence that brings a new viewer up to date.
 
 ## Ready to use

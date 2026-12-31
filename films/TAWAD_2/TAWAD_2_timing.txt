@@ -1,0 +1,39 @@
+# Made by film.py timing from the voice of TAWAD_2_voice. Change shots.tsv there, not this file.
+# 2944 frames = 98.133 s: voice 96.350 s, then a hold
+# shot, seconds, speed. Below each shot: when its phrases are spoken, on the shot's own clock (for faces, gestures and .talk)
+huli               6.933333  1     # frame 0 to 208
+#      0.45 to   3.60  Dalawampung taong nagbayad ang Nanay ko sa panaderya.
+#      3.95 to   6.32  Ni isang pandesal, wala siyang inuwi.
+sulat              18.466667  1     # frame 208 to 762
+#      0.02 to   4.12  Nasa ospital siya ngayon. Hawak ko ang huling sobre niya. Dalawang daang piso.
+#      4.56 to   5.98  May sulat sa likod.
+#      6.14 to   8.31  Isda, tawad: sampu.
+#      8.55 to  10.78  Gulay, tawad: lima.
+#     11.15 to  13.59  Pati pala tawad, nililista.
+#     14.08 to  15.37  Gamot sa puso...
+#     16.53 to  17.33  Saka na.
+utang              13.866667  1     # frame 762 to 1178
+#      0.00 to   1.63  Tumakbo ako kay Aling Cora.
+#      1.92 to   4.70  Magkano po ba ang utang ni Nanay? Tinapay lang naman 'yan!
+#      5.25 to   8.05  Hindi tinapay ang utang ng Nanay mo.
+#      9.15 to  11.47  Sinunog niya ang panaderya ko.
+#     12.52 to  13.40  Ano?
+sunog              8.066667  1     # frame 1178 to 1420
+#      0.01 to   7.61  Dito siya nagtatrabaho noon. Gabi. Brownout. Naiwan daw niya ang kandila sa tabi ng mga sako.
+abo                7.200000  1     # frame 1420 to 1636
+#     -0.00 to   6.72  Abo lahat. Sa akin lang siya umamin. Hindi ko siya ipinakulong. Pinagbayad ko.
+tanong             13.833333  1     # frame 1636 to 2051
+#     -0.00 to   3.12  Kaya pala bawat piso, tinatawaran niya.
+#      3.80 to   6.84  Linggo-linggo, iisa ang tanong niya.
+#      7.77 to   9.05  Baka may tawad pa?
+#     10.27 to  12.83  Hindi pala presyo ang tinutukoy niya.
+diyaryo            14.600000  1     # frame 2051 to 2489
+#     -0.01 to   5.19  Tapos may kinuha si Aling Cora sa ilalim ng kaha. Nakabalot sa lumang diyaryo.
+#      5.68 to  12.08  Nakita ko 'to sa abo. Sa tabi ng kandila. Dalawampung taon ko nang gustong itanong.
+#     12.46 to  13.66  Kanino 'to?
+lata               15.166667  1     # frame 2489 to 2944
+#      0.01 to   0.89  Binuksan ko.
+#      1.21 to   4.06  Maliit. Lata. Sunog ang mga gulong.
+#      4.59 to   6.90  Pero sa ilalim, may natira pang pula.
+#      7.97 to   9.73  Ang kotse-kotsehan ko.
+#     10.78 to  13.50  Hindi si Nanay ang nag-iwan ng kandila.
