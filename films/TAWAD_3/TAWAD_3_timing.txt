@@ -1,0 +1,38 @@
+# Made by film.py timing from the voice of TAWAD_3_voice. Change shots.tsv there, not this file.
+# 3003 frames = 100.100 s: voice 98.300 s, then a hold
+# shot, seconds, speed. Below each shot: when its phrases are spoken, on the shot's own clock (for faces, gestures and .talk)
+apoy1              13.933333  1     # frame 0 to 418
+#      0.33 to   3.53  Limang taon ako noong nasunog ko ang isang panaderya.
+#      3.86 to   6.03  Dalawampung taon bago ko nalaman.
+#      6.53 to  13.49  Kamamatay lang ni Tatay. Walang magbabantay sa akin. Kaya palihim akong isinasama ni Nanay sa trabaho.
+kandila            5.466667  1     # frame 418 to 582
+#      0.00 to   3.19  Nag-brownout. Nawala ang kotse ko sa ilalim ng mesa.
+#      3.38 to   5.01  Kumuha ako ng kandila.
+labas              7.633333  1     # frame 582 to 811
+#      0.01 to   1.57  Binuhat niya ako palabas.
+#      1.90 to   4.97  Panaginip lang 'to, 'nak. Nasa bahay ka lang.
+#      5.41 to   6.63  Naniwala ako.
+amin               12.400000  1     # frame 811 to 1183
+#      0.00 to   3.26  Hawak ko ngayon ang kotse. Nasa harap ko si Aling Cora.
+#      3.97 to   8.61  Akin po 'to. Ako po ang nakasunog. Hindi si Nanay.
+#      9.07 to  11.31  Baka po... may tawad pa?
+wala               15.366667  1     # frame 1183 to 1644
+#      0.00 to   0.80  Wala.
+#      1.77 to   5.37  Wala kang kasalanan. Limang taon ka lang.
+#      5.84 to  14.96  Matagal ko nang alam. Dalawang taon lang akong naningil. Tapos sabi ko sa kanya, wala na kayong utang. Ayaw niyang tumigil.
+sobre2             14.433333  1     # frame 1644 to 2077
+#     -0.01 to   3.24  Binuksan niya ang lata ng harina. Puno ng sobre.
+#      3.44 to   4.73  Hindi niya ginalaw.
+#      5.17 to   7.68  May isang galing sa linggo ng graduation ko.
+#      7.88 to  10.11  Toga, tawad: singkwenta.
+#     11.35 to  13.11  Ang guwapo ng anak ko.
+kaha               11.900000  1     # frame 2077 to 2434
+#     -0.01 to   3.47  Binilang namin lahat sa ospital. Kulang pa ng labintatlong libo.
+#      3.96 to   7.29  Ang haba ng pila sa likod ko. Nakatingin silang lahat.
+#      7.92 to   9.62  Miss, baka may tawad pa?
+gising             18.966667  1     # frame 2434 to 3003
+#     -0.01 to   6.63  Dalawang araw bago nagising si Nanay. Nasa tabi niya si Aling Cora. May dalang mainit na pandesal.
+#      7.24 to   8.36  Magkano?
+#      8.94 to   9.98  Libre.
+#     10.96 to  12.64  Baka may tawad pa?
+#     14.63 to  17.35  Meron. Matagal na.
