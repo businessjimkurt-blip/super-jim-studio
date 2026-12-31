@@ -1,0 +1,54 @@
+# Made by film.py timing from the voice of LAPIS_1_voice. Change shots.tsv there, not this file.
+# 4420 frames = 147.333 s: voice 145.548 s, then a hold
+# shot, seconds, speed. Below each shot: when its phrases are spoken, on the shot's own clock (for faces, gestures and .talk)
+kahon              4.533333  1     # frame 0 to 136
+#      0.25 to   2.08  'Wag mong isara 'yang kahon!
+#      2.28 to   4.34  Nev, luma na 'yan-
+taon               4.800000  1     # frame 136 to 280
+#     -0.00 to   3.43  Tinanong kita! Taon-taon, tinanong kita!
+sagot              3.666667  1     # frame 280 to 390
+#      0.01 to   2.37  "May sulat ba?" Ano'ng sagot mo?!
+dalawandaan        5.300000  1     # frame 390 to 549
+#      0.00 to   3.81  Dalawandaan 'to, Mia! Dalawandaan, tapos sabi mo-
+akin               4.200000  1     # frame 549 to 675
+#      0.00 to   2.91  'Yung mga sulat na 'yon... akin lahat.
+hiram              9.966667  1     # frame 675 to 974
+#      0.01 to   4.45  Dalawang libo't pito. Fourth year high school. Nagsimula sa lapis.
+#      4.63 to   5.85  Ibalik mo 'yan, ha.
+#      6.07 to   9.56  May pangalan pa. NEVEAH. Naka-tape.
+torpe              10.466667  1     # frame 974 to 1288
+#      0.01 to   3.59  Isasauli ko na dapat. Kaso, ngumiti siya.
+#      4.22 to  10.11  Torpe ako. Hindi ko siya kayang kausapin. Kaya sinulatan ko. Gamit 'yung lapis niya.
+crush              15.666667  1     # frame 1288 to 1758
+#     -0.00 to   4.65  Dapat ba, malalim 'yung mga salita? Dalawang oras akong nag-isip.
+#      5.43 to   8.34  "Hi, crush. Kumusta? Ayos ka lang?"
+#      8.90 to  14.48  Limang beses kong nilukot. 'Yung panglima, binuklat ko ulit. Wala na 'kong papel.
+yuck               16.266667  1     # frame 1758 to 2246
+#      0.01 to   6.43  Hoy, Nev! Sa 'yo 'to! "Ang ganda mo. From, someone. To, Neveah."
+#      6.80 to  12.59  Yuck! Sino 'to?! Ayoko! Nakakainis! Oh my God, hindi!
+#     13.88 to  15.55  Ako 'yung "yuck."
+ulit               4.700000  1     # frame 2246 to 2387
+#      0.01 to   4.25  Kinabukasan, sumulat ulit ako. Kahit ilang "yuck" pa 'yan.
+pasa               6.000000  1     # frame 2387 to 2567
+#     -0.01 to   4.75  Tapos, dinrowing ko siya. Tatlong gabi. Ipinasa ko pa sa limang upuan.
+kabayo             14.933333  1     # frame 2567 to 3015
+#     -0.01 to   1.21  Kabayo ba 'to?
+#      1.52 to   4.26  Ako yata 'yan. Ba't may bigote?
+#      4.55 to  10.27  "Hindi kamukha. Pero sana magustuhan mo." Hindi nga kamukha.
+#     10.48 to  14.12  Pero hindi niya itinapon. Inipit niya sa notebook.
+joke               16.766667  1     # frame 3015 to 3518
+#      0.01 to   2.70  Pagkatapos no'n, siya na 'yung naghahanap.
+#      2.92 to   3.84  May sulat ba?
+#      4.35 to   5.03  Wala.
+#      6.48 to   7.17  Ah.
+#      9.10 to  11.47  Joke! Eto, o!
+#     11.68 to  16.12  Araw-araw, gano'n sila. "Wala." Tapos, "joke."
+justine            6.600000  1     # frame 3518 to 3716
+#     -0.01 to   5.59  Pre, umamin ka na. Naaawa na 'ko sa lapis. Kalahati na lang siya.
+lawa               8.500000  1     # frame 3716 to 3971
+#     -0.00 to   7.63  Kaya isang hapon, sa may lawa, ako na mismo 'yung nag-abot. Nanginginig 'yung papel. Hindi mahangin.
+lapisko            14.966667  1     # frame 3971 to 4420
+#      0.01 to   3.52  Ano na naman 'to? Sino ba talaga'ng nagpapabigay?
+#      3.80 to   6.49  Ha? Ano... pinaabot lang.
+#      6.77 to   8.30  Puwede pa 'kong tumakbo.
+#     10.09 to  13.33  Lee... ba't nasa 'yo 'yung lapis ko?
