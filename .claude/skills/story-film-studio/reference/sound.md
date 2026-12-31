@@ -15,7 +15,7 @@ react:0.55	gasp	0	short surprised cartoon gasp, man	1
 - **Few effects:** one per action that can be seen, at most one every 3 seconds, one steady background (rain, street) at -12 or lower. None on top of the punchline or the quiet moment before it. Sad stories: hardly any.
 - **Saved music:** look in `music/README.md` first. Reusing a track costs nothing. Save every new track there too.
 - The person's own files: put them there under a plain name. Only files they have the rights to; ask once where music is from. Never take sounds from other people's videos.
-- ElevenLabs makes the rest (in a cloud session put `ELEVENLABS_API_KEY=proxy-injected` in front of `SOUND` and `VOICE` commands; the real key is saved in the environment my-shorts): `SOUND make films/NAME --dry-run` lists what it would make; without `--dry-run` it uses the person's credits, so say what you will make and let them agree. `--again gasp` makes one anew. Music needs a paid plan.
+- ElevenLabs makes the rest (in a cloud session put `ELEVENLABS_API_KEY=proxy-injected` in front of `SOUND` and `VOICE` commands; the real key is saved in the environment super-jim-studio, formerly my-shorts): `SOUND make films/NAME --dry-run` lists what it would make; without `--dry-run` it uses the person's credits, so say what you will make and let them agree. `--again gasp` makes one anew. Music needs a paid plan.
 - **Changing only the sound needs no new render:** download the finished film, change the list, `SOUND mix films/NAME NAME_final.mp4 OUT.mp4`. This takes seconds and works in the session.
 - You cannot hear the result. Say so, and ask the person whether a sound is too loud, late or wrong.
 
