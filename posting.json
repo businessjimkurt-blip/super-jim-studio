@@ -14,7 +14,7 @@
   "apps": ["tiktok", "instagram", "facebook", "youtube"],
   "hours_between_films": 8,
   "minutes_before_first_post": 60,
-  "ai_label": ["instagram", "facebook"],
+  "ai_label": [],
   "tiktok_agreed": true,
   "accounts": {}
 }
