@@ -13,6 +13,7 @@ static const bool people_ = [] {
   mix("neveah_now", older("neveah", [](Mix& m) { m.marks = "beauty_spot"; m.body = "long_dress"; m.cut = "blouse_skirt"; m.fabric = "knit"; m.dye = "green"; }));
   mix("mia_now", older("mia", [](Mix& m) { m.marks = "freckles bags"; m.body = "mother"; m.cut = "duster"; m.fabric = "small_flowers"; m.dye = "yellow"; }));
   mix("justine_now", older("justine", [](Mix& m) { m.whiskers = "chevron"; m.cut = "tee"; m.fabric = "stripes"; m.dye = "orange"; m.body = "belly"; }));
+  mix("jayann", {.head = "oval", .eyes = "lively", .hair = "low_bun", .tint = "brown", .marks = "blush", .things = "big_glasses lipstick", .ears = 0, .body = "boxy", .cut = "hoodie", .dye = "sky", .temper = "sunny", .skin = "light"});   // the friend from the museum, part 3
   // five classmates
   mix("klas1", {.head = "tall", .eyes = "small", .hair = "buzz", .things = "square_glasses", .ears = 1.1, .body = "lanky", .cut = "school", .dye = "white", .temper = "icy", .skin = "light"});
   mix("klas2", {.head = "pear", .eyes = "doll", .hair = "plaits", .tint = "dark_brown", .marks = "blush", .ears = 0, .body = "small_dress", .cut = "blouse_skirt", .dye = "white", .temper = "sunny", .skin = "deep"});

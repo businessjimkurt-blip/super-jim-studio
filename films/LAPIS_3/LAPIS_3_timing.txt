@@ -1,0 +1,58 @@
+# Made by film.py timing from the voice of LAPIS_3_voice. Change shots.tsv there, not this file.
+# 4674 frames = 155.800 s: voice 154.000 s, then a hold
+# shot, seconds, speed. Below each shot: when its phrases are spoken, on the shot's own clock (for faces, gestures and .talk)
+una                6.300000  1     # frame 0 to 189
+#      0.27 to   4.71  Labimpitong taon kong sinulatan si Neveah. Ngayon lang niya nakita.
+isara              6.833333  1     # frame 189 to 394
+#      0.01 to   2.30  Ay. Itabi na natin 'yan, ha?
+#      2.56 to   4.39  'Wag mong isara 'yang kahon!
+#      4.59 to   6.65  Nev, luma na 'yan-
+taon               4.833333  1     # frame 394 to 539
+#      0.01 to   3.44  Tinanong kita! Taon-taon, tinanong kita!
+sagot              3.666667  1     # frame 539 to 649
+#     -0.01 to   2.35  "May sulat ba?" Ano'ng sagot mo?!
+dalawandaan        4.766667  1     # frame 649 to 792
+#     -0.01 to   4.33  Dalawandaan 'to, Mia! Dalawandaan, tapos sabi mo, wala!
+pinto              4.433333  1     # frame 792 to 925
+#      0.02 to   4.13  Nakatayo ako sa pinto! Hinihintay kong sabihin mong "joke"!
+ikaw               4.000000  1     # frame 925 to 1045
+#      0.01 to   2.60  Nev... ikaw ang nagsabi.
+#      2.75 to   3.67  Ang alin?!
+hiling             5.933333  1     # frame 1045 to 1223
+#     -0.01 to   4.71  "'Pag may dumating pa, sabihin mo, wala. Ayoko nang umasa."
+kinabukasan        4.333333  1     # frame 1223 to 1353
+#      0.01 to   3.07  Kinabukasan no'n... dumating 'yung una.
+itinabi            19.100000  1     # frame 1353 to 1926
+#      0.02 to  10.30  No'ng unang taon, sinunod lang kita. No'ng pangalawa... nahiya na 'ko. Pero hindi ko binuksan, Nev. Itinabi ko lahat.
+#     11.55 to  13.84  Ako... Ako pala.
+#     14.07 to  16.97  Akala ko, ako lang 'yung naghihintay.
+lahat              8.266667  1     # frame 1926 to 2174
+#     -0.02 to   7.48  Labimpitong taon kong tinatanong kung nakarating ba lahat. Nakarating pala. Walang nawala, kahit isa.
+mukha              10.933333  1     # frame 2174 to 2502
+#     -0.01 to   4.13  Binuksan niya isa-isa. Bawat drawing, siya.
+#      4.50 to  10.25  Disiotso. Bente dos. Bente siyete. Trenta'y kuwatro.
+likod              14.200000  1     # frame 2502 to 2928
+#      0.02 to   5.98  Hindi ko na siya nakikita. Kaya hinulaan ko. Sa likod, iisa lang 'yung nakasulat.
+#      6.19 to   9.31  "Hindi kamukha. Pero sana magustuhan mo."
+#     10.61 to  12.82  "Nasaan ka na ba, Neveah?"
+takbo              16.166667  1     # frame 2928 to 3413
+#      0.00 to   3.36  Tumakbo siya. Sa labas ng museum, may humarang.
+#      3.60 to   7.36  Uy... ikaw ba si Neveah? Kumusta na kayo ni Lee?
+#      7.73 to  11.46  Wala na 'kong balita sa kanya. Labimpitong taon na.
+#     12.75 to  15.55  Ah. Sige. Pasok ka lang. Ingat.
+pre                3.866667  1     # frame 3413 to 3529
+#      0.02 to   3.58  Tumunog 'yung cellphone ko. "Pre. Nandito si Neveah."
+tsinelas           5.066667  1     # frame 3529 to 3681
+#     -0.01 to   3.77  Nakatsinelas ako. Isa lang. Tumakbo na rin ako.
+museo              9.166667  1     # frame 3681 to 3956
+#      0.00 to   4.66  Ayan ka na pala! O, tingnan mo! Kamukhang-kamukha mo!
+#      4.90 to   8.71  Parang pamilyar... Ako ba 'to?
+hintay             8.500000  1     # frame 3956 to 4211
+#     -0.01 to   1.52  Ang tagal kitang hinintay.
+#      4.04 to   5.41  Hindi kamukha.
+#      6.81 to   7.83  Oo nga, eh.
+lapis              15.433333  1     # frame 4211 to 4674
+#      0.01 to   1.22  'Yung lapis ko?
+#      1.41 to   2.93  Eto na lang 'yung natira.
+#      4.32 to   7.75  Sa 'yo muna. Hindi mo pa nakukuha 'yung mukha ko.
+#     10.79 to  13.63  Kung may hinihintay ka... mauna ka na.
