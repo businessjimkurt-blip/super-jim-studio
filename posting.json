@@ -1,0 +1,14 @@
+{
+  "on": true,
+  "timezone": "Asia/Manila",
+  "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+  "times": ["19:00"],
+  "apps": ["tiktok", "instagram", "facebook", "youtube"],
+  "minutes_between_apps": 30,
+  "minutes_before_first_post": 60,
+  "language": "fil",
+  "ai_label": ["tiktok", "instagram", "facebook"],
+  "made_for_kids": false,
+  "tiktok_agreed": false,
+  "accounts": {}
+}

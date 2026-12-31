@@ -1,6 +1,6 @@
 ---
 name: story-film-studio
-description: Makes complete vertical story Shorts (1080x1920) from one idea - a touching or funny script with a second meaning, Filipino voices, an inked cartoon in a real 3D world filmed in one gliding take, captions, music and a frame-by-frame check. Use when the owner asks for a story, script, Short, cartoon, talking character, driving scene, voices, titles, says "autopilot", or wants to change, speed up, slow down or re-render a film.
+description: Makes complete vertical story Shorts (1080x1920) from one idea - a touching or funny script with a second meaning, Filipino voices, an inked cartoon in a real 3D world filmed in one gliding take, captions, music and a frame-by-frame check, then posts it to TikTok, Instagram, Facebook and YouTube on a schedule. Use when the owner asks for a story, script, Short, cartoon, talking character, driving scene, voices, titles, posting, uploading, a posting schedule, says "autopilot", or wants to change, speed up, slow down or re-render a film.
 
 ---
 
@@ -9,7 +9,7 @@ description: Makes complete vertical story Shorts (1080x1920) from one idea - a 
 One idea in, one finished Short out. You are the writer, the director, the animator and the camera. The owner works from a phone and never has to see code: talk about pictures and story.
 
 
-`SHORT` = `python3 "<this folder>/scripts/short.py"`, likewise `VOICE` (voice.py), `FILM` (film.py: `timing`, `pace`), `SOUND` (sound.py), `QC` (qc.py). Once per cloud session: `sh "<this folder>/scripts/setup_cloud.sh"`, then put `EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1` in front of `SHORT`.
+`SHORT` = `python3 "<this folder>/scripts/short.py"`, likewise `VOICE` (voice.py), `FILM` (film.py: `timing`, `pace`), `SOUND` (sound.py), `QC` (qc.py), `POST` (post.py). Once per cloud session: `sh "<this folder>/scripts/setup_cloud.sh"`, then put `EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1` in front of `SHORT`.
 
 ## Read what the step needs
 
@@ -21,6 +21,7 @@ One idea in, one finished Short out. You are the writer, the director, the anima
 | scenes | `reference/scenes.md`; faces, poses, places: `names.md`; people: `cast_library.md`; functions: `api.md`; distances: `directing.md` |
 | sound | `reference/sound.md`, `music/README.md` |
 | a render | `reference/render.md` |
+| a final film, titles, posting, the schedule | `reference/posting.md` |
 | something fails | `reference/troubleshooting.md` |
 
 ## From idea to film
@@ -35,8 +36,8 @@ Stops marked ✋: show it and wait for a yes.
 6. **Look.** `SHORT stills` for first, middle and last second of each shot. Open every picture, name the worst thing, fix it, look again. The list is below.
 7. **Sheet ✋** `SHORT sheet`.
 8. **Sound.** `SOUND check films/NAME`. Reuse `music/soft_piano.mp3` when it fits: free.
-9. **Render.** Preview if the owner wants one, then final. Fast is the standard; `--best` only when asked. Up to about 30 seconds of film renders in the session (about a minute for each second), longer films on GitHub.
-10. **Check and hand over.** `QC FILM.mp4 --sheet sheet.jpg` and `FILM pace`. Fix every FAULT. Send the mp4 with a short title that gives nothing away, two sentences of description, five hashtags. Say what you could not check: you cannot hear.
+9. **Words, then render.** Preview if the owner wants one. Before the final: write title, description and hashtags into `films/NAME/NAME_post.json` by yourself and run `POST check films/NAME`; the final film posts itself. Then final. Fast is the standard; `--best` only when asked. Up to about 30 seconds of film renders in the session (about a minute for each second), longer films on GitHub. A film rendered in the session is not posted: push `NAME final` for that.
+10. **Check and hand over.** `QC FILM.mp4 --sheet sheet.jpg` and `FILM pace`. Fix every FAULT. Send the mp4 with the title, the description, the hashtags and the time it goes out on each app (`POST show`, or the run "Post" on GitHub). Say what you could not check: you cannot hear.
 
 **Autopilot** ("autopilot", "make the next one from topics.md"): only the script waits for a yes, and at most 2,500 ElevenLabs characters are used without asking. Everything else you decide and check.
 

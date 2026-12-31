@@ -87,6 +87,7 @@ From a video the owner sent: the same train, first a toy, then real. "Claude kno
 ## Finishing
 
 - Titles are short and give nothing away. Descriptions ask the question and do not answer it.
+- Posting is fully automatic: no question before it. Films never go out all at once: one film per time in `posting.json`, one app after the other. See `posting.md`.
 - After the download: `SOUND mix`, then `volume=7.5dB,alimiter=limit=0.84:level=false`; aim for about -15 LUFS.
 - No test clips on your own account. When the owner explains a change, save it here and use it in the next film; make a test only when they ask for one.
 - Look for black and frozen frames, then send each part as soon as it is ready.

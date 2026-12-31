@@ -13,11 +13,16 @@ on:
         type: choice
         options: [preview, final]
         default: preview
+      post:
+        description: "Post it by itself when it is finished (only a final film)"
+        type: boolean
+        default: true
 permissions:
   contents: read
 env:
   SHORT: .claude/skills/story-film-studio/scripts/short.py
   SOUND: .claude/skills/story-film-studio/scripts/sound.py
+  POST: .claude/skills/story-film-studio/scripts/post.py
   EGL_PLATFORM: surfaceless
   LIBGL_ALWAYS_SOFTWARE: "1"
   PACKAGES: clang libegl-dev libopengl-dev zlib1g-dev libegl1 libgl1-mesa-dri ffmpeg
@@ -29,23 +34,37 @@ jobs:
       film: ${{ steps.what.outputs.film }}
       quality: ${{ steps.what.outputs.quality }}
       shots: ${{ steps.list.outputs.shots }}
+      post: ${{ steps.after.outputs.post }}
     steps:
       - uses: actions/checkout@v7
       - id: what
         env:
           IN_FILM: ${{ inputs.film }}
           IN_QUALITY: ${{ inputs.quality }}
+          IN_POST: ${{ inputs.post }}
         run: |
-          if [ -n "$IN_FILM" ]; then F="$IN_FILM"; Q="$IN_QUALITY"; else read -r F Q < films/RENDER.txt || true; fi
+          if [ -n "$IN_FILM" ]; then F="$IN_FILM"; Q="$IN_QUALITY"; P=; [ "$IN_POST" = true ] || P=hold; else read -r F Q P < films/RENDER.txt || true; fi
           Q=${Q:-preview}
           case "$F" in *[!A-Za-z0-9_]*|"") echo "::error::Write into films/RENDER.txt: NAME preview   or   NAME final"; exit 1;; esac
           case "$Q" in preview|final) ;; *) echo "::error::Quality is preview or final, not $Q"; exit 1;; esac
+          case "$P" in ""|hold) ;; *) echo "::error::The third word is hold (render it, do not post it) or nothing, not $P"; exit 1;; esac
           [ -f "films/$F/$F.cpp" ] || { echo "::error::There is no films/$F/$F.cpp"; exit 1; }
-          echo "film=$F" >> "$GITHUB_OUTPUT"; echo "quality=$Q" >> "$GITHUB_OUTPUT"
+          echo "film=$F" >> "$GITHUB_OUTPUT"; echo "quality=$Q" >> "$GITHUB_OUTPUT"; echo "hold=$P" >> "$GITHUB_OUTPUT"
       - name: Are all sounds there?
         env:
           FILM: ${{ steps.what.outputs.film }}
         run: python3 "$SOUND" check "films/$FILM"
+      - name: Are title and hashtags ready for posting?   # asked now, not after an hour of rendering
+        id: after
+        if: steps.what.outputs.quality == 'final' && steps.what.outputs.hold != 'hold'
+        shell: bash
+        env:
+          FILM: ${{ steps.what.outputs.film }}
+          HAS_KEY: ${{ secrets.ZERNIO_API_KEY != '' }}
+        run: |
+          if [ "$HAS_KEY" != true ]; then echo "::notice::Rendered only, not posted: this repository has no secret ZERNIO_API_KEY yet"; exit 0; fi
+          python3 "$POST" check "films/$FILM" | tee check.txt
+          grep '^post=' check.txt >> "$GITHUB_OUTPUT"
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends $PACKAGES
       - uses: actions/cache@v4
         with:
@@ -132,3 +151,10 @@ jobs:
           T="${FILM}_${QUALITY}"
           gh release view "$T" >/dev/null 2>&1 || gh release create "$T" --target "$GITHUB_SHA" --title "$FILM ($QUALITY)" --notes "Newest $QUALITY render of $FILM."
           gh release upload "$T" "$T.mp4" --clobber
+  post:
+    needs: [plan, join]
+    if: needs.plan.outputs.post == 'yes'
+    uses: ./.github/workflows/post.yml
+    with:
+      film: ${{ needs.plan.outputs.film }}
+    secrets: inherit

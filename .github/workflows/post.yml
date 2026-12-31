@@ -1,0 +1,66 @@
+name: Post a film
+run-name: ${{ inputs.do }} ${{ inputs.film }}
+on:
+  workflow_call:              # the render starts this by itself after a final film
+    inputs:
+      do: { type: string, default: post }
+      film: { type: string, required: true }
+      when: { type: string, default: "" }
+      anyway: { type: boolean, default: false }
+  workflow_dispatch:
+    inputs:
+      do:
+        description: "show = the calendar, post = plan or move a film, cancel = take it out"
+        type: choice
+        options: [show, post, cancel, accounts]
+        default: show
+      film:
+        description: "Name of the film (for post and cancel)"
+      when:
+        description: "Only for another time than the next free one: 2027-01-05 19:00"
+      anyway:
+        description: "Post it even if the check finds a fault"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  post:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    concurrency:              # one film after the other, so that two never take the same time
+      group: ${{ inputs.do == 'post' && 'posting' || format('posting-{0}', github.run_id) }}
+      cancel-in-progress: false
+    env:
+      POST: .claude/skills/story-film-studio/scripts/post.py
+      DO: ${{ inputs.do }}
+      FILM: ${{ inputs.film }}
+      WHEN: ${{ inputs.when }}
+      ANYWAY: ${{ inputs.anyway }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Is the name right?
+        if: inputs.do == 'post' || inputs.do == 'cancel'
+        run: |
+          case "$FILM" in *[!A-Za-z0-9_]*|"") echo "::error::Write the name of the film, the folder in films/"; exit 1;; esac
+      - if: inputs.do == 'post'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
+      - name: Fetch the finished film
+        if: inputs.do == 'post'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release download "${FILM}_final" --pattern "${FILM}_final.mp4" --dir done || { echo "::error::There is no final film called $FILM yet. Render it first"; exit 1; }
+      - name: Post
+        env:
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+        run: |
+          case "$DO" in
+            post) set -- post "films/$FILM" "done/${FILM}_final.mp4"
+                  if [ -n "$WHEN" ]; then set -- "$@" --when "$WHEN"; fi
+                  if [ "$ANYWAY" = true ]; then set -- "$@" --anyway; fi ;;
+            cancel) set -- cancel "$FILM" ;;
+            show|accounts) set -- "$DO" ;;
+            *) echo "::error::Unknown: $DO"; exit 1 ;;
+          esac
+          python3 "$POST" "$@"
