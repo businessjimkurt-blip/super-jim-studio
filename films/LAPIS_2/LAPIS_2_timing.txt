@@ -1,0 +1,57 @@
+# Made by film.py timing from the voice of LAPIS_2_voice. Change shots.tsv there, not this file.
+# 4601 frames = 153.367 s: voice 151.560 s, then a hold
+# shot, seconds, speed. Below each shot: when its phrases are spoken, on the shot's own clock (for faces, gestures and .talk)
+amin               12.100000  1     # frame 0 to 363
+#      0.34 to   3.23  Lee. Ba't nasa 'yo 'yung lapis ko?
+#      3.56 to   8.22  May secret admirer si Neveah. Apat na buwan na niyang hinahanap kung sino.
+#      8.94 to  10.39  Ako lahat 'yon.
+sabiko             16.900000  1     # frame 363 to 870
+#     -0.00 to   1.68  SABI KO SA 'YO, EH!
+#      2.05 to   3.42  Pati 'yung drawing?
+#      3.80 to   5.33  Pati 'yung drawing.
+#      6.70 to   8.30  Hindi talaga kamukha.
+#      9.00 to  10.46  Ano... tara?
+#     11.73 to  12.64  Saan?
+#     12.87 to  16.15  Hindi ko alam. Hindi ko akalaing aabot ako rito.
+slide              15.366667  1     # frame 870 to 1331
+#      0.01 to   5.03  Sa palaruan kami napunta. Disisiyete na kami. Naipit ako sa slide.
+#      6.22 to   9.04  Lee! 'Yung lapis ko, isauli mo na!
+#      9.26 to  10.93  'Pag nakuha ko na 'yung mukha mo!
+#     11.65 to  14.12  Akala ko, gano'n na kami palagi.
+lilipat            12.833333  1     # frame 1331 to 1716
+#      0.00 to   2.67  Lee. May kailangan akong sabihin.
+#      3.16 to   3.88  Ano?
+#      4.18 to   7.53  Lilipat na kami. Nando'n na kasi 'yung trabaho ni Papa.
+#      7.71 to  12.58  Pa'no tayo? Neveah. Sumagot ka naman.
+pangako            19.400000  1     # frame 1716 to 2298
+#     -0.02 to   6.00  Hindi ko alam, Lee! Malay ko bang lilipat kami! Rason ba 'yon para tumigil tayo?
+#      6.86 to   9.04  Susulat ako. Araw-araw.
+#     10.57 to  12.40  Mauubos 'yung lapis.
+#     12.68 to  18.13  Linggo-linggo, sige. O kahit buwan-buwan. Gaya ng dati. Pangako.
+daan               10.400000  1     # frame 2298 to 2610
+#     -0.02 to   7.04  Ako, kay Justine. Si Justine, kay Mia. Si Mia, sa kanya. Gano'n 'yung daan ng sulat ko.
+#      7.34 to  10.11  'Yung una, dalawang buwan bago nakarating.
+wala               16.233333  1     # frame 2610 to 3097
+#     -0.01 to   1.67  Mia, may sulat ba?
+#      1.97 to   3.79  Wala, Nev.
+#      4.31 to   5.30  ...Joke?
+#      5.45 to   6.75  Wala talaga.
+#      8.18 to  14.94  Nang gabing 'yon, may hiningi siya kay Mia. Labimpitong taon bago ko nalaman kung ano.
+buwan              8.466667  1     # frame 3097 to 3351
+#     -0.02 to   3.77  Buwan-buwan, sumulat ako. Bawat sulat, may drawing.
+#      4.03 to   7.74  'Yung lapis niya, pang-mata na lang niya ginamit ko. Para umabot.
+torpe              8.733333  1     # frame 3351 to 3613
+#     -0.01 to   4.21  Nagka-cellphone. Nagka-Facebook. Torpe pa rin ako.
+#      4.38 to   6.70  Pre... baka ayaw na niya.
+#      7.03 to   8.12  Nangako ako, eh.
+kaarawan           6.400000  1     # frame 3613 to 3805
+#      0.00 to   5.02  Siya naman, tuwing birthday na lang nagtatanong. "May sulat ba?" "Wala."
+tawag              10.033333  1     # frame 3805 to 4106
+#     -0.02 to   3.26  Tapos, nitong Sabado, may tumawag sa kanya.
+#      3.57 to   7.25  Nev! Bilisan mo! May kamukha ka rito sa museum!
+#      7.41 to   9.71  Teka, 'yung wallet ko, nahulog!
+leebug             16.500000  1     # frame 4106 to 4601
+#      0.01 to   4.30  Sa ilalim ng cabinet. Sa tabi ng pulang kahon.
+#      4.52 to   9.01  "Hi, Neveah. Kumusta ka?" "Leebug."
+#      9.74 to  11.34  Nev, kain na-
+#     11.48 to  14.76  Mia. Sabi mo, wala.
