@@ -53,7 +53,7 @@ Mouth mixMouth(const Mouth& a, const Mouth& b, double k);
 /** Round glasses. The lenses sit on the eyes, the arms run back to the ears. */
 struct Glasses { bool on = false; double r = 28, w = 3.7; std::string col = "#584b4d", tint = "#e4eef2"; bool dark = false; };
 /** Everything the face needs to know about the head it is on. */
-struct FaceView { double yaw = 0, pitch = 0, eyeX = 28, eyeY = 0, eyeS = 1, browY = 0, browTop = -1e9, mouthY = 0; vec2 gaze; double blink = 0, sweat = 0, sweatSize = 1, glassesAt = 1, lift = 0, time = 0, bold = 1; Glasses glasses; Rgba skin; double shades = 0, glint = -1, slam = 0; bool shadesHere = false; double tears = 0; };   // shades: 0 none, 1 on the face, 1.25 slipped. shadesHere: draw them here (not in the hand)
+struct FaceView { double yaw = 0, pitch = 0, eyeX = 28, eyeY = 0, eyeS = 1, browY = 0, browTop = -1e9, mouthY = 0; vec2 gaze; double blink = 0, sweat = 0, sweatSize = 1, glassesAt = 1, lift = 0, time = 0, bold = 1; Glasses glasses; Rgba skin; double shades = 0, glint = -1, slam = 0; bool shadesHere = false; double tears = 0, browW = 1, browLen = 1, eyeW = 1, eyeH = 1, lash = 0, mouthS = 1; std::string browCol; };   // shades: 0 none, 1 on the face, 1.25 slipped. shadesHere: draw them here (not in the hand)
 void drawFace(Canvas& c, const Face& f, const FaceView& v);
 /** A point on the head ball (x, y in units, on the front half) after the head has turned. z < 0 = behind. */
 vec3 onHead(double x, double y, double yaw, double pitch, double r = 106);
@@ -69,6 +69,7 @@ vec2 shadesHinge(double yaw, double pitch, double on);              // where the
 struct P3 { double x, y, z; int corner = 0; double zr = 1e9; };   // zr: depth used when the head turns to the picture's right. From the front depth does not show, so a lock can lean forward both ways
 struct Lock { std::vector<P3> p; bool behind = false; std::vector<std::vector<P3>> strands; std::vector<P3> shine; double sway = 0; };  // sway: how much it trails behind a quick move
 struct Hair {
+  bool stop = false;   // stop: a lifted hairline halts under the roof of the cap (the people made from parts)
   bool on = false; std::string col = "#6f4a2c", dark = "#40291a", hi = "#8d6540"; std::vector<P3> line;   // x = longitude, y = height; z unused
   double volume = 4, top = 4; int bumps = 0; double bump = 0; std::vector<Lock> locks; std::vector<std::vector<P3>> strands; double dots = 0;
   std::vector<std::vector<P3>> closeStrands, closeShine; double ragged = 0;   // only seen from close by (Fig::close): curl lines, light on them (points on the head, in units), uneven outline
@@ -83,6 +84,12 @@ struct Cast {
   std::function<void(Canvas&, double yaw, double pitch)> extra;   // on the head, over everything (moustache, earrings, headphones)
   std::string brow = "";                                          // brow colour, default ink
   HeadCut cut;
+  // what makes a face its own. All neutral by default, so older people stay exactly as they were
+  double ears = 0, earY = 14;                                     // ears = size (1 = normal, 1.5 = sticks out), earY = height
+  double browW = 1, browLen = 1; std::string browCol;             // thick or thin, long or short, white or grey brows
+  double eyeW = 1, eyeH = 1, lash = 0;                            // round eyes, narrow eyes, lashes (1 = normal)
+  double mouthS = 1; bool roomy = false;                          // roomy: the paper he is drawn on makes room for big hair
+  std::function<void(Canvas&, double yaw, double pitch)> under;   // on the bare skin, below hair and face: stubble, wrinkles, freckles, blush. Cut to the head
 };
 const Cast& castOf(const std::string& name);
 std::vector<std::string> castNames();

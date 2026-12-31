@@ -2,7 +2,7 @@
 
 Anything else stops the scene with a message. Pictures: `faces.jpg`, `poses.jpg`, `cast.jpg` in this folder.
 
-- **people**: gus, ivy, leo, max, plus 100 library characters `c01_pilot_captain` ... `c100_commuter_man` (short alias without the `cNN_` prefix works too, e.g. `pilot_captain`, `nurse_head`, `pirate_captain`). Full list with looks: `cast_library.md`
+- **people**: the twenty of `world/cast.h` (paolo, jun, tatay_ben, nanay_luz, boss_victor, mika, joy, trixie, dong, mang_tino, lola_nena, lolo_ambo, boknoy, ningning, sir_ramil, guard_tony, marlon, aling_pasing, bunso, rey), the first cast in `world/barrio.h`, and everybody made with `mix()`, `stranger()`, `crowd()`: `cast_library.md`. Engine only: gus, ivy, leo, max.
 - **faces**: angry, asleep, cheerful, content, cry, dazed, deadpan, drive, glance, grin, happy, holdback, laugh, mean, nervous, nervousPeak, notice, panic, plead, rage, relieved, sad, shock, smug, spot, stern, surprised, surprisedL, suspicious, talk, terror, tired, wail, wince, wink
 - **poses, standing**: armsUp, brace, cling, duck, flyBack, handOnHip, hipsHands, holdPhone, hug, hugLow, pockets, point, relaxed, seesIt, shrug, sitFloor, slideSit, slump, stand, star, stepIn, strut, think, tuck, wave, wobbly
 - **poses, seated in a car**: drive, driveFront, driveFrontTense, driveL, driveLReach, driveLTen, driveR, driveROne, slammed

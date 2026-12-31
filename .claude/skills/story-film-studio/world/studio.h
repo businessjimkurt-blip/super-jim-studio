@@ -9,5 +9,6 @@
 #include "look/shadows.h"
 #include "look/volumetrics.h"
 #include "world/barrio.h"   // after look/: it renames surf()
+#include "world/cast.h"      // the new cast
 #include "world/jeepney.h"
 #include "world/path.h"

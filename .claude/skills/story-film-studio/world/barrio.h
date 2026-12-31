@@ -96,13 +96,19 @@ std::map<std::string, Cast>& looks() {
 /** While this lives, the engine's "leo" looks like somebody else. Figures are painted at once when they update, so everybody can borrow him in turn. */
 struct Lend { Cast& slot; Cast& look; Lend(const std::string& who) : slot(const_cast<Cast&>(people::castOf("leo"))), look(looks().at(who)) { std::swap(slot, look); } ~Lend() { std::swap(slot, look); } };
 /** Filipino skin from fair to deep brown, one tone per person (Jepoy, Tatay and Nonoy are close), tinted by the light of the scene. The shade is deeper and redder. */
+std::map<std::string, std::string>& tones() { static std::map<std::string, std::string> t; return t; }   // skin of people who came later (world/cast.h, or a film): tones()["paolo"] = "#c98f63"
+std::pair<const char*, const char*> inkFor(const std::string& who) {   // outline and far limbs: lighter on fair skin, darker on deep skin
+  static const std::set<std::string> FAIR{"nanay", "estudyante", "opis", "lola3"}, DEEP{"binata", "boy", "kargador", "bata"}; int k = FAIR.count(who) ? 1 : DEEP.count(who) ? -1 : 0;
+  if (auto it = tones().find(who); it != tones().end()) { const Rgba t(it->second); const double l = t.r * 0.35 + t.g * 0.5 + t.b * 0.15; k = l > 0.74 ? 1 : l < 0.42 ? -1 : 0; }
+  return k > 0 ? std::pair{"#84533a", "#a87a5e"} : k < 0 ? std::pair{"#43240f", "#6b4128"} : std::pair{"#56311d", "#7d5238"};
+}
 FaceLight skin(FaceLight f, const std::string& who) {
   static const std::map<std::string, const char*> tones{{"jepoy", "#c48a5a"}, {"tatay", "#ad7044"}, {"driver", "#ad7044"}, {"lola", "#dcae86"}, {"boy", "#935c38"}, {"nanay", "#f0cfae"}, {"nonoy", "#bd8152"}, {"bata", "#9c6238"}, {"estudyante", "#f5dac0"}, {"opis", "#e6bd94"}, {"binata", "#7f4c2d"}, {"lolo", "#bd8558"}, {"kargador", "#985d35"}, {"tindera", "#d6a274"}, {"lola2", "#a56d44"}, {"lola3", "#efcdb0"}, {"lola4", "#cd9a6c"}, {"lola5", "#8f5936"}};
-  auto it = tones.find(who); const Rgba t(it == tones.end() ? "#c58d60" : it->second), k(f.key); auto hexOf = [&](double r, double g, double b) { char h[8]; auto q = [&](double base, double m) { return int(clamp(base * m, 0, 255) + 0.5); }; snprintf(h, 8, "#%02x%02x%02x", q(t.r * 255, k.r * r), q(t.g * 255, k.g * g), q(t.b * 255, k.b * b * 1.1)); return std::string(h); };
+  auto it = tones.find(who); auto own = ::tones().find(who); const Rgba t(own != ::tones().end() ? own->second.c_str() : it == tones.end() ? "#c58d60" : it->second), k(f.key); auto hexOf = [&](double r, double g, double b) { char h[8]; auto q = [&](double base, double m) { return int(clamp(base * m, 0, 255) + 0.5); }; snprintf(h, 8, "#%02x%02x%02x", q(t.r * 255, k.r * r), q(t.g * 255, k.g * g), q(t.b * 255, k.b * b * 1.1)); return std::string(h); };
   f.key = hexOf(1.04, 1.04, 1.04); f.shade = hexOf(0.76, 0.58, 0.55); return f;
 }
 A person(World& w, const std::string& who, vec3 at, double base = 0, Node* in = nullptr, double small = 1) {
-  people::INK = "#56311d"; people::INK_FAR = "#7d5238"; looks(); static const std::set<std::string> FAIR{"nanay", "estudyante", "opis", "lola3"}, DEEP{"binata", "boy", "kargador", "bata"}; const char *ink = FAIR.count(who) ? "#84533a" : DEEP.count(who) ? "#43240f" : "#56311d", *far = FAIR.count(who) ? "#a87a5e" : DEEP.count(who) ? "#6b4128" : "#7d5238"; A a; { Lend l(who); a = w.keep(std::make_shared<Actor>("leo", ActorOpt{.at = at, .base = base, .h = small})); } (in ? in : w.root.get())->add(a->node); a->key({.t = 0, .dur = 0, .face = "content", .pose = "relaxed"});
+  people::INK = "#56311d"; people::INK_FAR = "#7d5238"; looks(); const auto [inkA, farA] = inkFor(who); const char *ink = inkA, *far = farA; A a; { Lend l(who); a = w.keep(std::make_shared<Actor>("leo", ActorOpt{.at = at, .base = base, .h = small})); } (in ? in : w.root.get())->add(a->node); a->key({.t = 0, .dur = 0, .face = "content", .pose = "relaxed"});
   Actor* p = a.get(); w.lateTick([=](double t, World& q) { Lend l(who); people::INK = ink; people::INK_FAR = far; const FaceLight f = q.look.face; q.look.face = skin(f, who); p->update(t, q); q.look.face = f; }); return a;
 }
 double tall(const std::string& who) { auto& c = looks().at(who); return (c.legs + c.body.h + 95) * UNIT * c.h; }      // middle of the head above the feet

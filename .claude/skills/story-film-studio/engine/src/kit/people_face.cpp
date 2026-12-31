@@ -193,7 +193,7 @@ static void drawBall(Canvas& c, const Ball& b, double gx, double gy, int side, d
 static void drawEye(Canvas& c, const Eye& e, vec2 at0, double k, int side, const FaceView& v) {
   Rgba ink(INK); const double L = e.len;
   const double ring = clamp(e.b.ring / 20), usual = lerp(6.5, 9.5, ring), far = e.b.look > 0 ? lerp(usual, e.b.look, clamp(e.b.look / 13)) : usual, gx = v.gaze.x * far + v.yaw * 2, gy = v.gaze.y * lerp(4, 9.5, ring);
-  at(c, {.x = at0.x, .y = at0.y, .s = v.eyeS, .sx = k, .sy = 1}, [&] {
+  at(c, {.x = at0.x, .y = at0.y + 14 * v.eyeS * (1 - v.eyeH), .s = v.eyeS, .sx = k * v.eyeW, .sy = v.eyeH}, [&] {
     if (e.open < 1) { double y = e.kind == EyeKind::Ball ? e.b.y : e.y; c.translate(0, y * (1 - e.open)); c.scale(1, e.open); }
     switch (e.kind) {
       case EyeKind::Ball: drawBall(c, e.b, gx, gy, side, v.blink, v); break;
@@ -201,6 +201,10 @@ static void drawEye(Canvas& c, const Eye& e, vec2 at0, double k, int side, const
       case EyeKind::Down: line(c, {{-L * 0.5, e.y - 3}, {-L * 0.22, e.y + 3}, {L * 0.12, e.y + 4}, {L * 0.5, e.y - 2}}, ink, e.w); break;
       case EyeKind::Closed: line(c, {{-L / 2, e.y}, {0, e.y + 1}, {L / 2, e.y - 0.4}}, ink, e.w); break;
       case EyeKind::Pinch: line(c, {{side * 11.0, e.y - 9}, {side * -10.0, e.y}, {side * 11.0, e.y + 9}}, ink, e.w, false); break;
+    }
+    if (v.lash > 0 && e.kind != EyeKind::Pinch) {   // two or three lashes at the outer corner; they follow the lid down in a blink
+      const bool ball = e.kind == EyeKind::Ball, big = ball && e.b.ring > 1; const double x = big ? e.b.ring * 0.86 : ball ? std::max(e.b.lidLen / 2, e.b.rx) - 1 : L * 0.46, y = big ? e.b.y - e.b.ring * 0.42 : ball ? lerp(e.b.lid > 0.5 ? e.b.lidY : e.b.y - e.b.ry * 0.5, e.b.y + 3, v.blink) : e.kind == EyeKind::Arc ? e.y + 3 : e.y - 1;
+      for (int i = 0; i < 3; i++) { const double q = v.lash * (11 - i * 1.5), dx = i == 0 ? 0.95 : i == 1 ? 0.8 : 0.5, dy = i == 0 ? -0.12 : i == 1 ? -0.62 : -0.9; line(c, {{side * (x - i * 4.0), y - i * 0.8}, {side * (x - i * 4.0 + dx * q), y - i * 0.8 + dy * q}}, ink, 3.6); }
     }
   });
 }
@@ -327,8 +331,8 @@ void drawFace(Canvas& c, const Face& f, const FaceView& v) {
   auto rimTop = [&](int i) { const Ball& b = sides[i].e->b; return g.on && v.glassesAt > 0.8 ? lens[i].y - lens[i].r - g.w / 2 : onHead(0, eyeY, v.yaw, v.pitch).y + v.eyeS * (b.y - 14 - std::max(b.ring + 3, b.lid > 0.5 ? b.y - b.lidY + b.lidW / 2 : b.ry)); };
   onSkin([&] {
   for (auto& s : sides) { double x0 = s.b->x + (v.eyeX - 28); vec3 p = onHead(s.s * x0, std::max(s.b->y + v.browY, v.browTop), v.yaw, v.pitch); p.y = lerp(p.y, rimTop(s.s > 0) - (s.b->w * 0.5 - 2) * v.bold, clamp(s.b->rest)); if (const double on = smoothstep(0.55, 0.92, v.shades); on > 0 && v.shades < 1.2) { double lon = std::asin(clamp(s.s * x0 / 106, -1, 1)) * 180 / PI, rim = shadesTop(lon, 1) - (s.b->w * 0.42 + std::fabs(std::sin(rad(s.b->rot))) * s.b->len * 0.36); p.y = lerp(p.y, std::min(p.y, onHead(s.s * x0, rim, v.yaw, v.pitch).y), on * (1 - smoothstep(1.05, 1.2, v.shades))); }   // brows lie on the rim of the sunglasses, never behind it
-    if (seen(p)) drawBrow(c, *s.b, {p.x, p.y}, narrow(p, x0), s.s, Rgba(INK), v.bold); }
-  vec3 m = onHead(f.mouth.l.x, f.mouth.l.y + mouthDrop(f, v), v.yaw, v.pitch); if (seen(m)) drawMouth(c, f.mouth, {m.x, m.y}, narrow(m, f.mouth.l.x), v.time, v.bold);
+    if (seen(p)) { Brow own = *s.b; own.len *= v.browLen; own.w *= v.browW; own.w0 *= v.browW; own.w1 *= v.browW; drawBrow(c, own, {p.x, p.y}, narrow(p, x0), s.s, Rgba(v.browCol.empty() ? std::string(INK) : v.browCol), v.bold); } }
+  vec3 m = onHead(f.mouth.l.x, f.mouth.l.y + mouthDrop(f, v), v.yaw, v.pitch); if (seen(m)) drawMouth(c, f.mouth, {m.x, m.y}, narrow(m, f.mouth.l.x), v.time, v.bold * v.mouthS);
   });
   if (f.skin.crease > 0.05 || f.skin.dimple > 0.05 || v.slam > 0.05) onSkin([&] { drawSkin(c, f, v); });
   if (v.tears > 0.02) onSkin([&] { drawTears(c, v.tears, v); });

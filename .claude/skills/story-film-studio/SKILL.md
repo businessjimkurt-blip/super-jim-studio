@@ -19,7 +19,7 @@ One idea in, one finished Short out. You are the writer, the director, the anima
 | a script | `story/formula.md`, then `story/checklist.md`; rhythm: `story/bagoong.md`, `story/unggoy.md` |
 | a story in two or three parts, or real drama | `story/drama.md` as well: climax first, planted clues, the outburst |
 | voices | `reference/voices.md`, `story/voice_tags.md` |
-| scenes | `reference/scenes.md`; faces, poses, places: `names.md`; people: `cast_library.md`; functions: `api.md`; distances: `directing.md` |
+| scenes | `reference/scenes.md`; faces, poses, places: `names.md`; people, and mixing new ones from parts (`mix`, `crowd`, `scripts/cast.py`): `cast_library.md`, `cast_parts.jpg`; functions: `api.md`; distances: `directing.md` |
 | sound | `reference/sound.md`, `music/README.md` |
 | a render | `reference/render.md` |
 | a final film, titles, posting, the schedule | `reference/posting.md` |

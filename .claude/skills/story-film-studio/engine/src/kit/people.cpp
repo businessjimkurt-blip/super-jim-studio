@@ -112,6 +112,7 @@ Light lightFrom(const FaceLight& F, double ang) { Light L; L.ang = ang; L.amt = 
 struct Box { double x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; void add(double x, double y, double r) { x0 = std::min(x0, x - r); x1 = std::max(x1, x + r); y0 = std::min(y0, y - r); y1 = std::max(y1, y + r); } double w() const { return x1 - x0; } double h() const { return y1 - y0; } };
 void cover(Box& b, const Cast& who, const Fig& f) {
   vec2 n = neckOf(who, f.s); b.add(n.x, n.y - 100, 134); b.add(n.x, n.y - 140, 118); b.add(n.x, n.y + who.body.h / 2, who.body.wb + 24); b.add(n.x * 0.4, n.y + who.body.h, 60);
+  if (who.roomy && who.hair.on) { const vec2 h = headAt(who, f).p; const double cap = 101 + who.hair.volume + who.hair.top + who.hair.bump + 22; b.add(h.x, h.y, cap); for (auto& k : who.hair.locks) for (auto& p : k.p) { const double r = std::hypot(p.x, p.z), m = 24 + 16 * k.sway; b.add(h.x - r, h.y + p.y, m); b.add(h.x + r, h.y + p.y, m); } } else if (who.roomy) { const vec2 h = headAt(who, f).p; b.add(h.x, h.y, 152); }
   for (auto* l : {f.s.armL, f.s.armR, f.s.legL, f.s.legR}) for (int i = 0; i < LIMB; i++) b.add(l[i][0], l[i][1], 26);
 }
 Tex softBlob() {

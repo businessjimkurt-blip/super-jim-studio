@@ -44,13 +44,13 @@ static std::vector<vec3> hairline(const Hair& h) {
 }
 /** The part of the hair cap we can see: along the visible hairline, then back over the top of the head. */
 /** A brow that shoots up wrinkles the forehead: the hair over it moves up too, so brow and hair stay two shapes. */
-static double lifted(double y, double up) { return y - up * smoothstep(-25, -55, y) * (1 - 0.6 * smoothstep(-75, -140, y)); }   // the hairline gives way, the crest stays under the roof
+static double lifted(double y, double up, bool stop) { const double r = y - up * smoothstep(-25, -55, y) * (1 - 0.6 * smoothstep(-75, -140, y)); return stop && y > -100 ? std::max(r, -100.0) : r; }   // the hairline gives way, the crest stays under the roof
 /** Seen from close by the outline of curly hair is uneven; a hard start presses it back and out, where it flutters. */
 static double closeCap(const Hair& h, const Fig& f, double t, double up) {
   double r = f.close * h.ragged * (0.6 * std::sin(t * 7.3 + 1.1 + f.s.yaw * 3) + 0.45 * std::sin(t * 12.7 + 0.4)); if (f.slam > 0) { double side = std::fabs(std::cos(t)); r += f.slam * (up * -9 * (1 - side) + side * up * 15 + up * 6 * std::sin(f.time * 41 + t * 9)); } if (f.wind > 0 && h.locks.empty()) r += f.wind * up * (3 + 4 * std::sin(f.time * 23 - t * 5) + 2 * std::sin(f.time * 37 + t * 11)); return r;   // short curls tremble in the wind
 }
 static Pts capShape(const Hair& h, const HeadCut& cut, double yaw, double pitch, double up, const Fig* F = nullptr) {
-  auto L = hairline(h); for (auto& p : L) p.y = lifted(p.y, up); std::vector<vec3> w; for (auto& p : L) w.push_back(turnHead(p, yaw, pitch));
+  auto L = hairline(h); for (auto& p : L) p.y = lifted(p.y, up, h.stop); std::vector<vec3> w; for (auto& p : L) w.push_back(turnHead(p, yaw, pitch));
   int n = (int)w.size(), mid = 0; for (int i = 0; i < n; i++) if (w[i].z > w[mid].z) mid = i;                    // the point facing us most, then outward both ways until the line goes behind the head
   int a = mid, b = mid; while (a > 0 && w[a - 1].z > 0) a--; while (b < n - 1 && w[b + 1].z > 0) b++;
   Pts p; for (int i = a; i <= b; i++) p.push_back({w[i].x, w[i].y});
@@ -62,7 +62,7 @@ static Pts capShape(const Hair& h, const HeadCut& cut, double yaw, double pitch,
   return p;
 }
 static Pts project(const std::vector<P3>& l, const Fig& f, double yaw, double sway) {
-  Pts o; for (auto& q : l) { vec3 w = turnHead({q.x, lifted(q.y, f.hairUp), yaw > 0 && q.zr < 1e8 ? q.zr : q.z}, yaw, f.s.pitch); double k = sway * std::pow(clamp((-40 - q.y) / 110), 1.3), b = f.wind * std::pow(clamp((-45 - q.y) / 100), 1.1) * sway, u = f.time * 6 * PI - q.x * 0.022;
+  Pts o; for (auto& q : l) { vec3 w = turnHead({q.x, lifted(q.y, f.hairUp, false), yaw > 0 && q.zr < 1e8 ? q.zr : q.z}, yaw, f.s.pitch); double k = sway * std::pow(clamp((-40 - q.y) / 110), 1.3), b = f.wind * std::pow(clamp((-45 - q.y) / 100), 1.1) * sway, u = f.time * 6 * PI - q.x * 0.022;
     o.push_back({w.x + f.hairLag * k + b * (3 + 9 * std::sin(u) + 2.5 * std::sin(u * 2.3 + 1)), w.y + std::fabs(f.hairLag) * k * 0.25 + b * 3.4 * std::sin(u - 1.1), q.corner}); } return o;   // wind: 3 waves a second run through the lock from root to tip
 }
 /** Hair colour: flat, a soft lit side, and one harder step into shade. Fills the current path. */
@@ -92,10 +92,18 @@ static void drawHair(Canvas& c, const Hair& h, const HeadCut& cut, const Fig& f,
     for (auto& s : h.strands) { Pts q; for (auto& p : s) { vec3 w = turnHead(hairPoint(p.x, p.y), yaw, f.s.pitch); if (w.z > -10) q.push_back({w.x * 1.03, w.y * 1.03}); } if (q.size() > 1) penStroke(c, q, rgba(ink, 0.8 * (h.closeStrands.empty() ? 1 : 1 - f.close)), 3.4, 0.3); }
   });
   if (f.close > 0.02 && !h.closeStrands.empty()) { path(); clipped(c, [&] {                       // close up: curls are lines that roll in, with light on their shoulders
-    for (int pass = 0; pass < 2; pass++) for (auto& s : pass ? h.closeStrands : h.closeShine) { Pts q; double near = 1e9; for (auto& p : s) { vec3 w = turnHead({p.x, lifted(p.y, f.hairUp), p.z}, yaw, f.s.pitch); near = std::min(near, w.z); q.push_back({w.x * 1.04, w.y * 1.06}); } const double k = f.close * smoothstep(0, 7, near); if (k > 0.03) penStroke(c, q, rgba(pass ? ink : Rgba(h.hi), k * (pass ? 1 : 0.7)), pass ? 5.6 : 6, 0.12); } }); }
+    for (int pass = 0; pass < 2; pass++) for (auto& s : pass ? h.closeStrands : h.closeShine) { Pts q; double near = 1e9; for (auto& p : s) { vec3 w = turnHead({p.x, lifted(p.y, f.hairUp, h.stop), p.z}, yaw, f.s.pitch); near = std::min(near, w.z); q.push_back({w.x * 1.04, w.y * 1.06}); } const double k = f.close * smoothstep(0, 7, near); if (k > 0.03) penStroke(c, q, rgba(pass ? ink : Rgba(h.hi), k * (pass ? 1 : 0.7)), pass ? 5.6 : 6, 0.12); } }); }
   for (auto& k : h.locks) if (!k.behind) drawLock(c, h, k, f, yaw, L, rot, roof, side);
 }
 
+/** An ear lies on the edge of the head like the white tufts of the old man, and slides over the cheek when the head turns. Seen from the front it stands behind the head (back = true); on the side turned to us it comes out from behind little by little. */
+static void drawEar(Canvas& c, const Cast& who, const Fig& f, const Light& L, int s, bool back) {
+  const double a = s > 0 ? 0 : PI, r = headR(a, who.cut, f.s.yaw) + 3 * who.ears; const vec3 p = turnHead({s * r, who.earY, 2}, f.s.yaw, f.s.pitch); if (p.z < -62 || (!back && p.z < 1)) return; const Rgba ink(INK); const double w = 0.62 + 0.38 * clamp((p.z + 62) / 124);
+  at(c, {.x = p.x, .y = p.y, .rot = s * 7.0, .s = who.ears, .sx = s * w, .sy = 1}, [&] {
+    if (!back) { c.beginPath(); c.rect(lerp(3, -14, smoothstep(0, 45, p.z)), -40, 60, 90); c.clip(); }
+    auto ear = [&] { curve(c, {{-7, -20}, {6, -27}, {18, -18}, {18, 0}, {9, 14}, {2, 24}, {-8, 20}, {-9, 0}}); }; ear(); paint(c, bothInk(ink, ink, 2 * THIN / who.ears)); ear(); paint(c, fillInk(mixHex(L.skin, L.shade, s * std::cos(rad(L.ang)) > 0 ? 0.5 : 0.12)));
+    line(c, {{0, -15}, {9, -15}, {10, -3}, {3, 4}, {4, 12}}, rgba(ink, 0.75), 3); });
+}
 static void drawHead(Canvas& c, const Cast& who, const Fig& f, const Light& L) {
   const Rgba ink(INK); const HeadAt h0 = headAt(who, f); const vec2 at0 = h0.p; const double rot = h0.rot; const Pull give = pullOf(f);
   at(c, {.x = at0.x, .y = at0.y, .rot = rot}, [&] {
@@ -104,11 +112,14 @@ static void drawHead(Canvas& c, const Cast& who, const Fig& f, const Light& L) {
       headPath(c, who.cut, f.s.yaw, give); paint(c, bothInk(ink, ink, 2 * THIN)); if (!hair.on) return;
       poly(c, capShape(hair, who.cut, f.s.yaw, f.s.pitch, f.hairUp, &f)); paint(c, bothInk(ink, ink, 2 * THIN)); });
     thickness(c, side * LOCK, rot, [&] { if (hair.on) for (auto& k : hair.locks) { curve(c, lockShape(k, f, f.s.yaw, k.behind ? Roof{} : roof).p); paint(c, bothInk(ink, ink, 2 * THIN)); } });
+    if (who.ears > 0) for (int s : {-1, 1}) drawEar(c, who, f, L, s, true);
     for (auto& k : hair.locks) if (hair.on && k.behind) drawLock(c, hair, k, f, f.s.yaw, L, rot, {}, {});
     headPath(c, who.cut, f.s.yaw, give); paint(c, bothInk(ink, ink, 2 * THIN)); headPath(c, who.cut, f.s.yaw, give); paint(c, fillInk(L.skin)); headPath(c, who.cut, f.s.yaw, give); shadeHead(c, L, rot);
+    if (who.under) { headPath(c, who.cut, f.s.yaw, give); clipped(c, [&] { who.under(c, f.s.yaw, f.s.pitch); }); }
+    if (who.ears > 0) for (int s : {-1, 1}) drawEar(c, who, f, L, s, false);
     if (!hair.on || f.hairUp < 10) { double a = rad(L.ang - rot) + PI; Pts q; for (int i = 0; i <= 6; i++) { double b = a + (i / 6.0 - 0.5) * 1.1, r = headR(b, who.cut, f.s.yaw) - 7 - 2.5 * std::cos((i / 6.0 - 0.5) * PI); q.push_back({std::cos(b) * r, std::sin(b) * r}); } penStroke(c, q, Rgba("rgba(240,176,128,.55)"), 2.4, 0.05); }   // the light catches the edge of the paper. Under hair it does not show, so not when the hair moves up
     if (hair.on) drawHair(c, hair, who.cut, f, L, rot, roof, side);
-    FaceView v; v.yaw = f.s.yaw; v.pitch = f.s.pitch; v.eyeX = who.eyeX; v.eyeY = who.eyeY; v.eyeS = who.eyeS; v.browY = who.browY; v.browTop = who.browTop; v.mouthY = who.mouthY; v.gaze = f.gaze; v.blink = f.blink; v.sweat = f.sweat; v.sweatSize = f.sweatSize; v.glassesAt = f.glasses; v.time = f.time; v.bold = f.bold; v.glasses = who.glasses; v.skin = L.skin; v.lift = std::fabs(f.hairLag) * -0.12; v.shades = f.shades; v.glint = f.glint; v.slam = f.slam; v.shadesHere = f.inHand <= 0; v.tears = f.tears;
+    FaceView v; v.yaw = f.s.yaw; v.pitch = f.s.pitch; v.eyeX = who.eyeX; v.eyeY = who.eyeY; v.eyeS = who.eyeS; v.browY = who.browY; v.browTop = who.browTop; v.mouthY = who.mouthY; v.gaze = f.gaze; v.blink = f.blink; v.sweat = f.sweat; v.sweatSize = f.sweatSize; v.glassesAt = f.glasses; v.time = f.time; v.bold = f.bold; v.glasses = who.glasses; v.skin = L.skin; v.lift = std::fabs(f.hairLag) * -0.12; v.shades = f.shades; v.glint = f.glint; v.slam = f.slam; v.shadesHere = f.inHand <= 0; v.tears = f.tears; v.browW = who.browW; v.browLen = who.browLen; v.browCol = who.browCol; v.eyeW = who.eyeW; v.eyeH = who.eyeH; v.lash = who.lash; v.mouthS = who.mouthS;
     Face face = f.face; face.browL.y -= f.browL; face.browR.y -= f.browR; drawFace(c, face, v);
     if (who.extra) who.extra(c, f.s.yaw, f.s.pitch);
     if (f.hat > 0) drawHat(c, f.s.yaw, L);
