@@ -91,7 +91,7 @@ From a video the owner sent: the same train, first a toy, then real. "Claude kno
 - No test clips on your own account. When the owner explains a change, save it here and use it in the next film; make a test only when they ask for one.
 - Look for black and frozen frames, then send each part as soon as it is ready.
 - One wrong scene needs no new film: `SHORT shot FILM.cpp NAME` in the session (about 7 minutes for 8 seconds in full size), then put it in at its frame. Compare frames to find the exact place.
-- GitHub minutes: about 4 for each second of a full scene in final quality. A film of 2 minutes costs about 450; the free plan has 2,000 a month. A job stops after 120 minutes, another reason for takes under 20 seconds.
+- GitHub minutes: about 4 for each second of a full scene in final quality. A film of 2 minutes costs about 450; in a public repository they are free; in a private one the free plan has 2,000 a month. A job stops after 120 minutes, another reason for takes under 20 seconds.
 - A story in parts: each part ends on a question and opens with one sentence that brings a new viewer up to date.
 
 ## Ready to use
