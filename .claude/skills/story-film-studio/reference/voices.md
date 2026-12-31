@@ -130,3 +130,39 @@ Preview text:
 ```text
 Anak, kumain ka na ba? Maaga pa tayo bukas, ha. Hindi ako magaling magsalita, alam mo 'yan. Pero lahat ng biyahe ko, para sa iyo. Patawarin mo ako kung minsan, nagkamali ako.
 ```
+
+### Justine
+
+Best friend, young man, co-worker. Id: `nj224ltGSWG9fAG55RQp`.
+
+Description:
+
+```text
+Native Filipino man, 25 years old, from Manila, speaking modern everyday Tagalog with an authentic Philippine accent. Medium-high, light, slightly husky voice, relaxed and teasing, like a loyal best friend who is always half joking. Natural conversational pace, can turn soft and sincere. Rolled Filipino R, pure Tagalog vowels. No American accent. Close, clean studio recording.
+```
+
+Preview text:
+
+```text
+Pre, umamin ka na. Naaawa na ko sa lapis. Kalahati na lang siya. Uy, ikaw ba si Neveah? Kumusta na kayo ni Lee? Ah, sige. Pasok ka lang. Ingat.
+```
+
+### Jayann
+
+Excited friend, young woman. Id: `PAMKiSJd1NwuzVaPsa92`.
+
+Description:
+
+```text
+Native Filipino woman, 27 years old, from Quezon City, speaking modern everyday Tagalog with an authentic Philippine accent. High, bright, bubbly voice, fast and excited, big ups and downs in pitch, always about to laugh, like a friend bursting with good news on the phone. Rolled Filipino R, pure Tagalog vowels. No American accent. Close, clean studio recording.
+```
+
+Preview text:
+
+```text
+Nev! Bilisan mo! May kamukha ka rito sa museum! Ayan ka na pala! O, tingnan mo! Kamukhang-kamukha mo! Hindi ako nagbibiro, ha. Halika na, dali!
+```
+
+### Camille
+
+Second young woman beside Ate Mika (Mia in ANG LAPIS). Id: `BtcCEANLn920ZIoN9grW`. Ready-made in the owner's account, no description needed.
