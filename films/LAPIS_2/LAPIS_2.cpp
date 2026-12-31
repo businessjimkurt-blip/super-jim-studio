@@ -104,7 +104,7 @@ W leebugShot() {
   glide(*w, {{.t = 0, .p = {0.8, 0.5, 0.85}, .look = V{0.9, 0.26, -1.2}, .fov = 52}, {.t = 3.4, .p = {0.18, 0.92, 2}, .look = V{0.1, 0.62, -0.5}, .fov = 57}, {.t = 6.6, .p = {0.16, 0.9, 1.2}, .look = V{0.17, 0.68, -0.4}, .fov = 54}, {.t = 9.6, .p = {-0.12, 1.05, 2.2}, .look = V{-0.16, 0.88, -0.8}, .fov = 58}, {.t = 12, .p = {-0.16, 1.1, 2.3}, .look = V{-0.14, 0.92, -0.8}, .fov = 58}, {.t = 16.6, .p = {0.22, 0.98, 1.1}, .look = V{0.24, 0.84, -0.5}, .fov = 54}}, 16.6); finish(*w); black(*w, 15.3); return w; }
 
 Film film() {
-  Film f = joinShots({{"amin", 363 / 30.0 - 1e-6, aminShot}, {"sabiko", 507 / 30.0, sabikoShot}, {"slide", 461 / 30.0, slideShot}, {"lilipat", 385 / 30.0, lilipatShot}, {"pangako", 582 / 30.0, pangakoShot}, {"daan", 312 / 30.0, daanShot}, {"wala", 487 / 30.0, walaShot}, {"buwan", 254 / 30.0, buwanShot}, {"torpe", 262 / 30.0, torpeShot}, {"kaarawan", 192 / 30.0, kaarawanShot}, {"tawag", 301 / 30.0, tawagShot}, {"leebug", 495 / 30.0 + 1e-6, leebugShot}});
+  Film f = joinShots({{"amin", 363 / 30.0, aminShot}, {"sabiko", 507 / 30.0, sabikoShot}, {"slide", 461 / 30.0, slideShot}, {"lilipat", 385 / 30.0, lilipatShot}, {"pangako", 582 / 30.0, pangakoShot}, {"daan", 312 / 30.0, daanShot}, {"wala", 487 / 30.0, walaShot}, {"buwan", 254 / 30.0, buwanShot}, {"torpe", 262 / 30.0, torpeShot}, {"kaarawan", 192 / 30.0, kaarawanShot}, {"tawag", 301 / 30.0, tawagShot}, {"leebug", 495 / 30.0, leebugShot}});
   f.captions = LAPIS_2_captions; return f;
 }
 }
