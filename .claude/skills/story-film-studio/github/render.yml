@@ -1,0 +1,134 @@
+name: Render a short
+run-name: ${{ inputs.film && format('{0} {1}', inputs.film, inputs.quality) || github.event.head_commit.message }}
+on:
+  push:
+    paths: ['films/RENDER.txt']
+  workflow_dispatch:
+    inputs:
+      film:
+        description: "Name of the film (folder in films/)"
+        required: true
+      quality:
+        description: "preview = half size, final = 1080 x 1920"
+        type: choice
+        options: [preview, final]
+        default: preview
+permissions:
+  contents: read
+env:
+  SHORT: .claude/skills/story-film-studio/scripts/short.py
+  SOUND: .claude/skills/story-film-studio/scripts/sound.py
+  EGL_PLATFORM: surfaceless
+  LIBGL_ALWAYS_SOFTWARE: "1"
+  PACKAGES: clang libegl-dev libopengl-dev zlib1g-dev libegl1 libgl1-mesa-dri ffmpeg
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      film: ${{ steps.what.outputs.film }}
+      quality: ${{ steps.what.outputs.quality }}
+      shots: ${{ steps.list.outputs.shots }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: what
+        env:
+          IN_FILM: ${{ inputs.film }}
+          IN_QUALITY: ${{ inputs.quality }}
+        run: |
+          if [ -n "$IN_FILM" ]; then F="$IN_FILM"; Q="$IN_QUALITY"; else read -r F Q < films/RENDER.txt || true; fi
+          Q=${Q:-preview}
+          case "$F" in *[!A-Za-z0-9_]*|"") echo "::error::Write into films/RENDER.txt: NAME preview   or   NAME final"; exit 1;; esac
+          case "$Q" in preview|final) ;; *) echo "::error::Quality is preview or final, not $Q"; exit 1;; esac
+          [ -f "films/$F/$F.cpp" ] || { echo "::error::There is no films/$F/$F.cpp"; exit 1; }
+          echo "film=$F" >> "$GITHUB_OUTPUT"; echo "quality=$Q" >> "$GITHUB_OUTPUT"
+      - name: Are all sounds there?
+        env:
+          FILM: ${{ steps.what.outputs.film }}
+        run: python3 "$SOUND" check "films/$FILM"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends $PACKAGES
+      - uses: actions/cache@v4
+        with:
+          path: .claude/skills/story-film-studio/engine/build
+          key: engine-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.claude/skills/story-film-studio/engine/src/**', '.claude/skills/story-film-studio/scripts/short.py') }}
+      - run: find .claude/skills/story-film-studio/engine/src -type f -exec touch -d 2020-01-01 {} +   # older than the cached build, so it is reused
+      - run: python3 "$SHORT" check
+      - id: list
+        env:
+          FILM: ${{ steps.what.outputs.film }}
+        run: |
+          python3 "$SHORT" shots "films/$FILM/$FILM.cpp" | tee shots.txt
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, re
+          names = re.findall(r"^\s+(\w+)\s+[\d.]+ to\s+[\d.]+ s", open("shots.txt").read(), re.M)
+          assert names, "no shots found"
+          print("shots=" + json.dumps(names))
+          PY
+  shot:
+    needs: plan
+    env:
+      FILM: ${{ needs.plan.outputs.film }}
+      QUALITY: ${{ needs.plan.outputs.quality }}
+    name: ${{ matrix.shot }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shot: ${{ fromJSON(needs.plan.outputs.shots) }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends $PACKAGES
+      - uses: actions/cache@v4
+        with:
+          path: .claude/skills/story-film-studio/engine/build
+          key: engine-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.claude/skills/story-film-studio/engine/src/**', '.claude/skills/story-film-studio/scripts/short.py') }}
+      - run: find .claude/skills/story-film-studio/engine/src -type f -exec touch -d 2020-01-01 {} +   # older than the cached build, so it is reused
+      - name: Render
+        env:
+          SHOT: ${{ matrix.shot }}
+        run: |
+          if [ "$QUALITY" = final ]; then H=; else H=--half; fi
+          python3 "$SHORT" shot "films/$FILM/$FILM.cpp" "$SHOT" $H
+          mkdir -p done && find "films/$FILM/out" -name "[0-9][0-9]_$SHOT.mp4" -exec cp {} done/ \;
+      - uses: actions/upload-artifact@v7
+        with:
+          name: shot-${{ needs.plan.outputs.film }}-${{ matrix.shot }}
+          path: done
+          if-no-files-found: error
+          retention-days: 3
+  join:
+    needs: [plan, shot]
+    permissions:
+      contents: write   # saves the finished film as a release of this public repository
+    env:
+      FILM: ${{ needs.plan.outputs.film }}
+      QUALITY: ${{ needs.plan.outputs.quality }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: shot-*
+          merge-multiple: true
+          path: done
+      - name: Join
+        run: |
+          (cd done && for f in [0-9][0-9]_*.mp4; do echo "file '$f'"; done > list.txt && ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy silent.mp4)
+          python3 "$SOUND" mix "films/$FILM" done/silent.mp4 "${FILM}_${QUALITY}.mp4"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ needs.plan.outputs.film }}_${{ needs.plan.outputs.quality }}
+          path: ${{ needs.plan.outputs.film }}_${{ needs.plan.outputs.quality }}.mp4
+          if-no-files-found: error
+          retention-days: 14
+      - name: Save as a release, so that a Claude session can fetch it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          T="${FILM}_${QUALITY}"
+          gh release view "$T" >/dev/null 2>&1 || gh release create "$T" --target "$GITHUB_SHA" --title "$FILM ($QUALITY)" --notes "Newest $QUALITY render of $FILM."
+          gh release upload "$T" "$T.mp4" --clobber
