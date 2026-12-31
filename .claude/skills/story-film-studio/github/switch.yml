@@ -1,0 +1,43 @@
+name: Posting switch
+run-name: "Posting switch: ${{ inputs.posting }}"
+on:
+  workflow_dispatch:
+    inputs:
+      posting:
+        description: "ON = every new final film is posted by itself"
+        type: choice
+        options: ["ON", "OFF (planned films still go out)", "OFF and cancel all planned films"]
+        default: "OFF (planned films still go out)"     # ON takes a deliberate choice
+permissions:
+  contents: write               # writes on: true or on: false into posting.json
+concurrency:
+  group: posting-switch
+jobs:
+  switch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Switch
+        env:
+          POST: .claude/skills/story-film-studio/scripts/post.py
+          TO: ${{ inputs.posting }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+        run: |
+          case "$TO" in ON) W=on;; OFF*) W=off;; *) echo "::error::ON or OFF"; exit 1;; esac
+          python3 "$POST" switch "$W"
+          if ! git diff --quiet posting.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -q -m "Posting $W" posting.json
+            git push -q origin "HEAD:$BRANCH" || { git pull -q --rebase origin "$BRANCH" && git push -q origin "HEAD:$BRANCH"; } || { echo "::error::The switch was NOT changed. Try again"; echo "- NOT changed. Try again" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+          fi
+          if [ "$W" = on ]; then M="Posting is ON. Every new final film is planned by itself."; else M="Posting is OFF. No new film is planned."; fi
+          echo "$M"; echo "**$M**" >> "$GITHUB_STEP_SUMMARY"
+          case "$TO" in *cancel*)
+            if [ -z "$ZERNIO_API_KEY" ]; then echo "- No key of Zernio here, so nothing could be cancelled" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+            python3 "$POST" cancel --all; sleep 60          # a film that was just being planned
+            python3 "$POST" cancel --all;; esac

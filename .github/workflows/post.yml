@@ -1,0 +1,79 @@
+name: Post a film
+run-name: ${{ inputs.do }} ${{ inputs.film }}
+on:
+  workflow_call:              # the render starts this by itself after a final film
+    inputs:
+      do: { type: string, default: post }
+      film: { type: string, required: true }
+      when: { type: string, default: "" }
+      anyway: { type: boolean, default: false }
+      from_render: { type: boolean, default: true }
+  workflow_dispatch:
+    inputs:
+      do:
+        description: "show = the calendar, post = plan or move a film, cancel = take it out, best = your own best hours"
+        type: choice
+        options: [show, post, cancel, accounts, best]
+        default: show
+      film:
+        description: "Name of the film (for post and cancel)"
+      when:
+        description: "Only for a day of your choice: 2027-01-05   or with a time: 2027-01-05 19:00"
+      anyway:
+        description: "Post it even if the check finds a fault"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  post:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    concurrency:              # one film after the other, so that two never take the same time
+      group: ${{ inputs.do == 'post' && 'posting' || format('posting-{0}', github.run_id) }}
+      cancel-in-progress: false
+    env:
+      POST: .claude/skills/story-film-studio/scripts/post.py
+      DO: ${{ inputs.do }}
+      FILM: ${{ inputs.film }}
+      WHEN: ${{ inputs.when }}
+      ANYWAY: ${{ inputs.anyway }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Switch and calendar as they are on the main branch
+        env:
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git fetch -q --depth 1 origin "$BRANCH"
+          git show FETCH_HEAD:posting.json > posting.json
+      - name: Is the name right?
+        if: inputs.do == 'post' || inputs.do == 'cancel'
+        run: |
+          case "$FILM" in *[!A-Za-z0-9_]*|"") echo "::error::Write the name of the film, the folder in films/"; exit 1;; esac
+      - if: inputs.do == 'post'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
+      - name: Fetch the finished film
+        if: inputs.do == 'post'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release download "${FILM}_final" --pattern "${FILM}_final.mp4" --dir done || { echo "::error::There is no final film called $FILM yet. Render it first"; exit 1; }
+          W="films/$FILM/${FILM}_post.json"        # a film that is not on this branch: its words were saved with it
+          if [ ! -f "$W" ]; then gh release download "${FILM}_final" --pattern "${FILM}_post.json" --dir "films/$FILM" || { echo "::error::$FILM has no title yet ($W)"; exit 1; }; fi
+      - name: Post
+        env:
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          POSTING_BRANCH: ${{ github.event.repository.default_branch }}   # the switch is read there again before every app
+          FROM_RENDER: ${{ inputs.from_render }}
+        run: |
+          case "$DO" in
+            post) set -- post "films/$FILM" "done/${FILM}_final.mp4"
+                  if [ -n "$WHEN" ]; then set -- "$@" --when "$WHEN"; fi
+                  if [ "$ANYWAY" = true ]; then set -- "$@" --anyway; fi
+                  if [ "$FROM_RENDER" = true ]; then set -- "$@" --from-render; fi ;;
+            cancel) set -- cancel "$FILM" ;;
+            show|accounts|best) set -- "$DO" ;;
+            *) echo "::error::Unknown: $DO"; exit 1 ;;
+          esac
+          python3 "$POST" "$@"
