@@ -1,0 +1,46 @@
+# Made by film.py timing from the voice of TAWAD_1_voice. Change shots.tsv there, not this file.
+# 2983 frames = 99.433 s: voice 97.634 s, then a hold
+# shot, seconds, speed. Below each shot: when its phrases are spoken, on the shot's own clock (for faces, gestures and .talk)
+lamay              13.100000  1     # frame 0 to 393
+#      0.27 to   2.59  Tumawad ang Nanay ko sa kabaong.
+#      2.81 to   4.37  Kabaong ng Tatay ko.
+#      4.88 to   7.65  Baka may tawad pa? Wala namang magrereklamo.
+#      8.18 to  12.65  Limang taon ako noon. Doon ko nalaman. Walang presyong ligtas sa Nanay ko.
+isda               4.566667  1     # frame 393 to 530
+#      0.01 to   0.82  Isda.
+#      1.12 to   4.03  Baka may tawad pa? Malungkot na 'yung mata, o.
+gupit              4.633333  1     # frame 530 to 669
+#     -0.02 to   0.86  Gupit ko.
+#      1.34 to   4.18  Baka may tawad pa? Maliit lang naman ang ulo.
+kotse              7.433333  1     # frame 669 to 892
+#      0.01 to   2.52  Pati 'yung pulang kotse-kotsehan ko, nawala.
+#      2.81 to   4.84  Naibenta ko, 'nak. Kinse pesos.
+#      5.60 to   6.97  Natawaran pa raw siya.
+tinapay            18.100000  1     # frame 892 to 1435
+#     -0.01 to   3.79  Isa lang ang hindi niya matalo. Si Aling Cora, sa panaderya.
+#      4.22 to   6.46  Tuwing Sabado, may dala siyang sobre.
+#      6.68 to   8.20  Baka may tawad pa?
+#      8.70 to   9.42  Wala.
+#     10.08 to  13.47  Iniiwan niya ang sobre. Umuuwi kaming walang tinapay.
+#     13.82 to  15.42  Naubusan, 'nak.
+#     15.82 to  17.45  Puno ang estante.
+toga               14.833333  1     # frame 1435 to 1880
+#      0.00 to   3.85  Bago ako grumadweyt, umarkila kami ng toga. Nandoon ang mga kaklase ko.
+#      4.15 to   5.60  Baka may tawad pa?
+#      6.07 to   7.36  Nagtawanan sila.
+#      7.96 to  11.88  'Nay, nakakahiya kayo. 'Wag na kayong sumama bukas.
+#     13.03 to  14.39  Sige, 'nak.
+gate               5.333333  1     # frame 1880 to 2040
+#     -0.00 to   4.24  Kinabukasan, nasa labas siya ng gate. Pumapalakpak.
+ospital            14.133333  1     # frame 2040 to 2464
+#     -0.02 to   3.66  Makalipas ang apat na taon, bumagsak si Nanay. Puso.
+#      4.00 to   6.40  Dalawang daang libo po ang operasyon.
+#      6.83 to   9.21  Tumingin ako kay Nanay. Hinintay ko.
+#     10.22 to  11.90  Hindi siya tumawad.
+#     12.30 to  13.66  Doon ako natakot.
+sobre              17.300000  1     # frame 2464 to 2983
+#      0.00 to   1.63  May iniabot siyang sobre.
+#      1.89 to   5.17  Sabado ngayon, 'nak. Dalhin mo kay Aling Cora.
+#      5.64 to   9.30  Binuksan ko. Dalawang daang piso. At isang papel.
+#      9.74 to  12.38  Pang-isang libo at tatlumpu't siyam na bayad.
+#     13.43 to  15.59  Bayad... para saan?
