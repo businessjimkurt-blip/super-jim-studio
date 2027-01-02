@@ -1,0 +1,58 @@
+# name	seconds	what ElevenLabs should make
+# places
+amb_camp_night	10	night ambience in a tropical rice field, dense crickets, distant frogs, faint breeze in dry grass, no birds, no music
+amb_wind_sky	6	steady strong wind high in the open air next to an aircraft, no engine
+amb_road	6	distant 1940s military trucks idling and passing on a dirt road at night
+amb_river_night	6	slow shallow river at night with small ripples, crickets far away
+# plane
+plane_cockpit	6	inside the cockpit of a large 1940s twin radial engine fighter in flight, deep steady roar with rattling metal
+plane_flyby	5	huge twin radial engine 1940s warplane roars past very low overhead from far left to far right, heavy doppler
+plane_sputter	4	large radial aircraft engine coughs, sputters, misfires and dies into windmilling propeller
+plane_backfire	2	single enormous aircraft engine backfire, sharp explosive crack with a deep boom and echo over open fields
+plane_restart	3	large radial aircraft engine turns over, coughs, catches and roars back to life
+plane_dive	4	1940s warplane diving, engine pitch rising to a howl
+cannons	2	burst of heavy aircraft 20 mm cannon fire from a flying plane, punchy and deep
+switch_click	0.5	heavy metal aircraft ignition toggle switch, one crisp click, close microphone
+# camp
+fence_wire	1.5	barbed wire fence creaks and twangs in the wind, close
+cell_slam	1.5	heavy wooden prison gate slams shut with iron hardware, big low thud
+boots_march	4	column of soldiers in leather boots marching on a dirt road at night
+chair_helmet	1	steel helmet drops on a wooden floor, wobbles and settles
+searchlight	1.5	big old searchlight switched on, heavy electric clunk then hum
+padlock	1	iron padlock smashed by a rifle butt, sharp metal crack, pieces fall on the ground
+gate_burst	2	large wooden gate kicked open violently, hinges scream, wood shakes
+prisoners_run	4	many bare feet running on dirt, men breathing and quietly cheering with relief
+# field
+crawl_grass	4	several men slowly crawling through tall dry grass, cloth and leather, very close microphone
+grass_snap	0.5	a dry twig snaps in the grass, very close, silence after
+breath_hold	1	man sharply breathes in and holds his breath, close
+neck_creak	1	comic leather and bone creak of several heads turning up slowly
+# bridge
+tank_come	5	two World War Two tanks approaching on gravel, squeaking steel tracks, diesel growl getting closer
+explosion_bridge	4	big realistic explosion on a wooden bridge at night, deep bass, splinters and gravel raining down
+debris	2	wood splinters, stones and metal pieces raining on dirt
+rifle_volley	2	volley of several M1 Garand rifles outdoors at night with long natural echo
+bullet_by	1	two bullets whiz past very close with a ricochet
+fire_burn	4	burning vehicle fire, crackle and low rumble
+# carts
+carabao	2	water buffalo grunts and moos once, deep, nasal, close
+cart_roll	6	old wooden ox cart with big wooden wheels rolling slowly on a dirt road, axle squeaks rhythmically
+carts_many	6	long line of dozens of squeaky wooden ox carts and plodding buffalo hooves on a dirt road
+bamboo_bell	1.5	small bamboo cowbell clonks twice
+horn_toy	1	old rubber bulb horn honks twice, slightly sad
+crowd_joy	4	crowd of weak but happy men cheering and laughing outdoors
+# camera and graphics
+whoosh_fast1	0.8	very fast camera whip whoosh, airy, short, clean
+whoosh_fast2	0.8	tight dark cloth whoosh, fast pass from left to right, short
+whoosh_heavy	1.2	heavy deep whoosh with low wind body, cinematic
+whoosh_grass	1	fast whoosh brushing through tall grass leaves
+riser_metal	3	tense rising metallic scrape and low drone that stops abruptly
+hit_deep	2.5	cinematic deep impact, tight sub bass boom with short dark tail
+map_paper	1.5	large paper map unfolded and slapped on a wooden table
+pencil_stroke	1	pencil quickly draws a long line on paper
+stamp	0.7	heavy rubber stamp thumps on paper on a wooden desk
+clock_tick	3	old pocket watch ticking, very close, precise
+counter	1.5	mechanical flip counter numbers clattering quickly then stopping
+record_stop	1	vinyl record abruptly slows down and stops
+ceiling_family	2	small family at a dinner table suddenly goes silent, chairs creak, a fork drops on a plate
+pop_small	0.5	small soft wooden pop, dry

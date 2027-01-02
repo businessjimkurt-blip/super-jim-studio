@@ -168,6 +168,27 @@ def trim(s):
     return s[a:b], a / RATE
 
 
+def tighten(s, longest):
+    """ULTRA FAST PACE: pauses inside a line never last longer than this. Returns the sound and a function that moves old seconds to new ones"""
+    step, quiet = RATE // 100, 260
+    still = [max(map(abs, s[i:i + step])) <= quiet for i in range(0, len(s) - step + 1, step)]
+    cuts, i, keep = [], 0, round(longest * 100)
+    while i < len(still):
+        j = i
+        while j < len(still) and still[j]:
+            j += 1
+        if j - i > keep:
+            cuts.append((i + keep // 2, i + keep // 2 + j - i - keep))
+        i = max(j, i + 1)
+    out, last, fade = array.array("h"), 0, RATE // 400
+    for a, b in cuts:
+        out.extend(s[last:a * step]); last = b * step
+        for k in range(min(fade, len(out), len(s) - last)):       # no click where the ends meet
+            out[-1 - k] = int(out[-1 - k] * k / fade); s[last + k] = int(s[last + k] * k / fade)
+    out.extend(s[last:])
+    return out, lambda t: t - sum(min(max(t * 100 - a, 0), b - a) for a, b in cuts) / 100
+
+
 def level(s, target=2600, share=0.75):
     """brings a line 3/4 of the way to one loudness: speakers match, a whisper stays softer than a shout, nothing clips"""
     step = RATE // 50
@@ -280,9 +301,10 @@ def say(o):
         a, fresh = request(project / "voice" / "eleven", texts[i], V.get(who, V.get("n")), o.model, texts[i - 1] if i else "", texts[i + 1] if i + 1 < len(L) else "", o.language)
         paid += len(texts[i]) if fresh else 0
         s, cut = trim(pcm(base64.b64decode(a["audio_base64"]), tempo))
+        s, moved = tighten(s, o.tight) if o.tight else (s, lambda t: t)
         s = level(s)
         t0 = len(sound) / RATE
-        w = [(x / tempo + t0 - cut, y / tempo + t0 - cut, z) for x, y, z in words(a.get("alignment"), 0) or []] or spread(re.sub(r"\[[^\]]*\]", " ", texts[i]), t0, t0 + len(s) / RATE)
+        w = [(moved(x / tempo - cut) + t0, moved(y / tempo - cut) + t0, z) for x, y, z in words(a.get("alignment"), 0) or []] or spread(re.sub(r"\[[^\]]*\]", " ", texts[i]), t0, t0 + len(s) / RATE)
         P.append([(max(0, x), max(0, y), z) for x, y, z in caption_words(w, caption)])
         sound.extend(s)
     print(f"{paid} characters sent to ElevenLabs, {total - paid} kept from before.")
@@ -342,7 +364,7 @@ def main():
     c = p.add_subparsers(dest="do", required=True)
     c.add_parser("check").set_defaults(run=check)
     v = c.add_parser("voices"); v.add_argument("word", nargs="?", default=""); v.set_defaults(run=voices)
-    s = c.add_parser("say"); s.add_argument("project"); s.add_argument("--voice", default=""); s.add_argument("--model", default="eleven_v4")
+    s = c.add_parser("say"); s.add_argument("project"); s.add_argument("--tight", type=float, default=0, help="longest pause inside a line in seconds: 0.14 for ULTRA FAST PACE"); s.add_argument("--voice", default=""); s.add_argument("--model", default="eleven_v4")
     s.add_argument("--gap", type=float, default=.55); s.add_argument("--language", default=""); s.add_argument("--dry-run", action="store_true"); s.set_defaults(run=say)
     s = c.add_parser("own"); s.add_argument("project"); s.add_argument("recording"); s.set_defaults(run=own)
     o = p.parse_args()
