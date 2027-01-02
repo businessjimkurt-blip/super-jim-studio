@@ -71,3 +71,7 @@ Five shots or more, or when asked: one agent per shot, then three fresh critics 
 Short plain sentences. The answer first, then steps in numbers, one next action at the end. Real times ("about 13 minutes"), honest limits, no code words. Scripts, captions, titles and descriptions are never shortened.
 
 Long projects: keep `FILM_STATE.md` under 80 lines (goal, decided, rejected, status of each shot, files, next action) and read it first after a break. When the owner explains a change, write it into `reference/style.md`.
+
+## Owner's rule: one look for every picture
+
+Textures and graphics stay consistent through the whole film and from film to film. Background things use the same materials as the main sets (`surf`, `stone`, `oldWood`, `cx::wood`, `varnish`), the same warm colours and the same rounded toy shapes. Anything drawn (portraits, signs, papers) gets the dark brown ink outline `#35201a` like the characters. No flat unoutlined drawings, no plain balls as flowers, no bare set next to a full one: compare new stills side by side with approved ones before showing them.
