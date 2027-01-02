@@ -7,7 +7,7 @@ W cockpitShot() {
   auto w = std::make_shared<World>("dusk"); duskLook(*w, {.far = false, .ground = false}); w->nearShadow = {{0, .5, 0}, 4, 90, .009};
   cockpit(*w, {.ignition = [](double t) { return 1 - ramp(t, 0.93, 0.99); }, .alarm = [](double t) { return t > 1.0 ? 1. : 0.; }, .shake = [](double) { return 0.4; }, .at = {0, 60, 0}});
   auto a = someone(*w, "pilot", {-.05, 60.10 + sitY("paolo", 0.0), 0}); feels(a, -1, "chew"); bubble(a, -0.35); feels(a, 0.62, "oneBrow");
-  nameSign(*w, {.69, 60.405, .575}, 0, .10, -PI / 2); whips(*w, {{.t = 0, .p = {.78, 60.92, .17}, .look = {0, 60.74, .03}, .fov = 60, .drift = {-.10, 0, -.02}}, {.t = .78, .p = {.28, 60.62, .47}, .look = {.72, 60.46, .33}, .fov = 42, .whip = .36, .drift = {.12, -.02, -.04}},
+  nameSign(*w, {.69, 60.41, .552}, 0, .085, -PI / 2); whips(*w, {{.t = 0, .p = {.78, 60.92, .17}, .look = {0, 60.74, .03}, .fov = 60, .drift = {-.10, 0, -.02}}, {.t = .78, .p = {.28, 60.62, .47}, .look = {.72, 60.46, .33}, .fov = 42, .whip = .36, .drift = {.12, -.02, -.04}},
              {.t = 1.45, .p = {.2, 60.7, .4}, .look = {-.9, 60.9, 1.2}, .fov = 46}}, 1.6);
   return w; }
 
