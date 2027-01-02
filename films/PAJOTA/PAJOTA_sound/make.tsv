@@ -3,11 +3,11 @@
 amb_camp_night	10	night ambience in a tropical rice field, dense crickets, distant frogs, faint breeze in dry grass, no birds, no music
 amb_wind_sky	6	steady strong wind high in the open air next to an aircraft, no engine
 amb_road	6	distant 1940s military trucks idling and passing on a dirt road at night
-amb_river_night	6	slow shallow river at night with small ripples, crickets far away
+amb_river_night	6	gentle river water flowing and gurgling over stones, close, full body, night
 # plane
 plane_cockpit	6	inside the cockpit of a large 1940s twin radial engine fighter in flight, deep steady roar with rattling metal
 plane_flyby	5	huge twin radial engine 1940s warplane roars past very low overhead from far left to far right, heavy doppler
-plane_sputter	4	large radial aircraft engine coughs, sputters, misfires and dies into windmilling propeller
+plane_sputter	4	old radial aircraft engine running loud, then it coughs, pops, misfires with irregular gaps, slows down and stops completely
 plane_backfire	2	single enormous aircraft engine backfire, sharp explosive crack with a deep boom and echo over open fields
 plane_restart	3	large radial aircraft engine turns over, coughs, catches and roars back to life
 plane_dive	4	1940s warplane diving, engine pitch rising to a howl
@@ -19,7 +19,7 @@ cell_slam	1.5	heavy wooden prison gate slams shut with iron hardware, big low th
 boots_march	4	column of soldiers in leather boots marching on a dirt road at night
 chair_helmet	1	steel helmet drops on a wooden floor, wobbles and settles
 searchlight	1.5	big old searchlight switched on, heavy electric clunk then hum
-padlock	1	iron padlock smashed by a rifle butt, sharp metal crack, pieces fall on the ground
+padlock	1.5	big iron padlock struck once by a steel rifle butt, heavy metallic clank and crack, then the lock drops on dirt
 gate_burst	2	large wooden gate kicked open violently, hinges scream, wood shakes
 prisoners_run	4	many bare feet running on dirt, men breathing and quietly cheering with relief
 # field
@@ -32,7 +32,7 @@ tank_come	5	two World War Two tanks approaching on gravel, squeaking steel track
 explosion_bridge	4	big realistic explosion on a wooden bridge at night, deep bass, splinters and gravel raining down
 debris	2	wood splinters, stones and metal pieces raining on dirt
 rifle_volley	2	volley of several M1 Garand rifles outdoors at night with long natural echo
-bullet_by	1	two bullets whiz past very close with a ricochet
+bullet_by	1	loud close bullet whiz and ricochet whine flying past the microphone
 fire_burn	4	burning vehicle fire, crackle and low rumble
 # carts
 carabao	2	water buffalo grunts and moos once, deep, nasal, close
@@ -54,4 +54,6 @@ clock_tick	3	old pocket watch ticking, very close, precise
 counter	1.5	mechanical flip counter numbers clattering quickly then stopping
 record_stop	1	vinyl record abruptly slows down and stops
 ceiling_family	2	small family at a dinner table suddenly goes silent, chairs creak, a fork drops on a plate
-pop_small	0.5	small soft wooden pop, dry
+pop_small	0.6	one short wooden mouth pop, cork popping from a bottle, loud, close, dry
+plane_backfire_2	2	one huge gunshot-like engine backfire, violent crack, deep low boom, rolling echo across open fields at night
+explosion_bridge_2	4	massive close explosion with a hard crack and very deep bass, then wooden beams and gravel crash down for two seconds

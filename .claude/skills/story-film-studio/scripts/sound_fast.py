@@ -5,7 +5,7 @@
   sound_fast.py mix   FILM_FOLDER IN.mp4 OUT.mp4     everything mixed under the picture; the picture is copied, not rendered again
   sound_fast.py mix   FILM_FOLDER --audio OUT.wav    only the sound (48 kHz, 24 bit). Both together work too
 
-FILM_FOLDER is films/NAME. The list is films/NAME/NAME_sound/layers.tsv, the sound files lie next to it (.mp3 .wav .m4a .ogg .flac).
+FILM_FOLDER is films/NAME. The list is films/NAME/NAME_sound/layers.tsv. Sound files lie next to it or in the library sounds/ of this skill (.mp3 .wav .m4a .ogg .flac).
 Columns, with tabs:  when | sound | bus | dB | options
   when     walk:0.55 = second 0.55 on the clock of the shot walk; 12.4 = second of the film
   sound    name of the file without ending, or  silence  (see gap)
@@ -21,6 +21,7 @@ Columns, with tabs:  when | sound | bus | dB | options
     vary=1         a small change of pitch and level, so that repeated sounds differ; the same at every mix
     doppler=1      flies past: higher, closest near the middle of the sound, lower. Moves from left to right if there is no pan
     gap=1 len=0.5  only on a line silence: everything except the voice goes away from `when` on, for len seconds
+    stay=1         this sound is heard during a silence too: the crickets, the one small sound that makes it funny
 A line starting with # is a remark. Silence at the start of a file is skipped, so the time is where the sound can be heard.
 mix also writes a report next to the result: OUT.sound.txt
 """
@@ -48,7 +49,7 @@ ROOMS = {"small": ((.45, .42, .38, .34, .28, .2, .14), .004, ((.007, .5), (.011,
          "hall": ((2.8, 2.7, 2.4, 2.1, 1.7, 1.2, .7), .022, ((.031, .4), (.047, .35), (.071, .3))),
          "field": ((1.5, 1.4, 1.2, 1.0, .7, .45, .25), .045, ((.14, .9), (.23, .7), (.39, .5), (.61, .3)))}
 RANGE = {"rev": (0, 1), "far": (0, 1), "pitch": (-36, 36), "lp": (40, 24000), "hp": (10, 20000), "in": (0, 600), "out": (0, 600),
-         "len": (.01, 36000), "loop": (0, 1), "vary": (0, 1), "doppler": (0, 1), "gap": (0, 1)}
+         "len": (.01, 36000), "loop": (0, 1), "vary": (0, 1), "doppler": (0, 1), "gap": (0, 1), "stay": (0, 1)}
 STEP = 240                                      # 5 ms, the grid of the ducking
 CELL = 2400                                     # 50 ms, the grid of the checks
 COVERED = 3.0                                   # dB the voice has to be above the rest in 1-4 kHz
@@ -436,8 +437,15 @@ def build(film, rows, length):
             m.voice = v * np.float32(db(VOICE_LUFS - loud))
             act = spread(speaking(m.voice), n, STEP)
     m.rest, sends, raw, m.places = np.zeros((2, n), np.float32), {}, {}, []
-    for bus, (_, *amounts) in BUSES.items():
-        mine = [r for r in rows if r.bus == bus and r.name != "silence"]
+    m.gaps, hush = [], np.ones(n, np.float32)
+    for r in rows:
+        if r.name == "silence":                 # gone within 20 ms, back exactly at the end, so the next hit is whole
+            a, b = round(r.t * SR), min(n, round((r.t + r.opt["len"]) * SR))
+            e, low = min(960, (b - a) // 2), db(-60)
+            hush[a:b] *= np.interp(np.arange(b - a), [0, e, b - a - e, b - a], [1, low, low, 1]).astype(np.float32)
+            m.gaps.append((a / SR, b / SR))
+    for (bus, (_, *amounts)), stay in [(q, k) for q in BUSES.items() for k in (False, True)]:
+        mine = [r for r in rows if r.bus == bus and r.name != "silence" and bool(r.opt.get("stay")) == stay]
         if not mine:
             continue
         buf = np.zeros((2, n), np.float32)
@@ -457,22 +465,14 @@ def build(film, rows, length):
             buf[:, a:a + x.shape[1]] += x
             wet = min(1.0, r.opt.get("rev", 0.0) + .6 * r.opt.get("far", 0.0))
             if wet:
-                send = sends.setdefault(r.opt.get("room", "field"), np.zeros((2, n), np.float32))
+                send = sends.setdefault((r.opt.get("room", "field"), stay), np.zeros((2, n), np.float32))
                 send[:, a:a + x.shape[1]] += x * wet
             b = through(x, speech, .05)
             p = np.pad((b * b).sum(axis=0), (a % CELL, 0))
             m.places.append((a // CELL, cells(p, CELL) * db(amounts[1] + amounts[0]) ** 2, r))
-        m.rest += ducked(buf, act, amounts)
-    for room, send in sends.items():
-        m.rest += ducked(convolved(send, reverb(room)), act, REVERB_DUCK)
-    m.gaps = []
-    for r in rows:
-        if r.name == "silence":                 # gone within 20 ms, back exactly at the end, so the next hit is whole
-            a, b = round(r.t * SR), min(n, round((r.t + r.opt["len"]) * SR))
-            e = min(960, (b - a) // 2)
-            low = db(-60)
-            m.rest[:, a:b] *= np.interp(np.arange(b - a), [0, e, b - a - e, b - a], [1, low, low, 1]).astype(np.float32)
-            m.gaps.append((a / SR, b / SR))
+        m.rest += ducked(buf, act, amounts) * (1 if stay else hush)
+    for (room, stay), send in sends.items():
+        m.rest += ducked(convolved(send, reverb(room)), act, REVERB_DUCK) * (1 if stay else hush)
     m.rest, _ = limited(m.rest, oversampled_peak(m.rest), 1.0, -4.0)   # hard hits lose their tip here, not the voice in the master
     return m
 

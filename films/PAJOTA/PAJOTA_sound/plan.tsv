@@ -1,7 +1,7 @@
 # when	sound	bus	dB	options	what is seen
 # references: whips have no whoosh, actions have sound. Only 5 quiet whooshes, on changes of place; hits start 0-2 frames early; silence is never total (floor -20 dB)
 0.00	plane_cockpit	ambience	-2	out=0.3 len=2.4	plane fills the picture
-0.62	switch_click	hit	3	rev=0.1	finger flips the switch on "switched"
+0.62	switch_click	hit	0	rev=0.1	finger flips the switch on "switched"
 1.10	plane_sputter	foley	0	pan=-0.4>0.3	engine dies on "off"
 1.90	whoosh_heavy	whoosh	-8	at=peak pan=-0.8>0.8	whip down to the camp
 2.50	amb_camp_night	ambience	0	loop=1 in=0.4 len=33	crickets
@@ -10,7 +10,7 @@
 4.66	silence	-	-	len=0.7 gap=1	silence after "On purpose."
 7.77	stamp	hit	0	at=peak	1945 stamped into the world
 9.47	fence_wire	foley	0	pan=0.4	barbed wire close
-11.53	cell_slam	hit	1	at=peak rev=0.4 room=field	"locked up"
+11.53	cell_slam	hit	-5	at=peak rev=0.4 room=field	"locked up"
 13.20	map_paper	foley	0		map on the table
 14.10	pencil_stroke	foley	0	pan=-0.2>0.4	red line straight into the camp on "storm"
 18.33	riser_metal	hit	-6	len=1.2	everybody waits for the answer
@@ -32,7 +32,7 @@
 37.73	switch_click	hit	3		off
 38.00	plane_sputter	foley	0	len=0.6	engine dies
 38.50	plane_restart	foley	0	len=0.7	engine on
-39.17	plane_backfire	hit	6	at=peak rev=0.6 room=field	BANG
+39.17	plane_backfire_2	hit	6	at=peak rev=0.6 room=field	BANG
 39.20	hit_deep	hit	2	at=peak	sub under the BANG
 40.00	neck_creak	comedy	-1	vary=1	guards stare
 41.20	whoosh_grass	whoosh	-8	at=peak	camera drops into the grass
@@ -49,21 +49,21 @@
 52.20	tank_come	foley	3	pan=-0.7>-0.1 len=3	tanks
 52.95	bullet_by	foley	0	pan=0.8>-0.6	shots pass the camera
 53.60	plane_flyby	foley	2	at=peak pan=1>-1 doppler=1	the plane returns
-55.17	cannons	hit	4	at=peak	"cannons"
-55.45	explosion_bridge	hit	5	at=peak rev=0.5 room=field	bridge
-55.60	debris	foley	0	pan=0.3	rain of wood
-56.10	fire_burn	ambience	-4	out=1 len=3	behind the prisoners
-58.43	whoosh_fast1	whoosh	-8	at=peak	search for a car
-59.70	horn_toy	comedy	2		beep beep
-60.10	carabao	comedy	4	pan=0.1	the car answers
-60.80	cart_roll	foley	1	len=3	first cart
-61.77	counter	comedy	0		25
-62.93	counter	comedy	1	pitch=2	51
-64.03	counter	comedy	2	pitch=4	71
-64.10	carts_many	foley	1	in=0.3 len=4	the whole line, drone view
-65.40	bamboo_bell	comedy	0	pan=-0.5	slowest getaway
-67.37	hit_deep	hit	-3	at=peak pitch=-2	516
-68.90	crowd_joy	foley	0	in=0.4 rev=0.3 room=field len=2	free
-70.05	silence	-	-	len=4.1 gap=1	crickets only: the guard alone
-71.60	chair_helmet	comedy	0		his helmet slips
-73.67	gate_burst	comedy	2	pitch=-1 at=peak	what is left of the gate falls over
+55.72	cannons	hit	4	at=peak	"cannons"
+56.12	explosion_bridge_2	hit	5	at=peak rev=0.5 room=field	bridge
+56.30	debris	foley	0	pan=0.3	rain of wood
+56.40	fire_burn	ambience	-4	out=1 len=3	behind the prisoners
+59.32	whoosh_fast1	whoosh	-8	at=peak	search for a car
+60.59	horn_toy	comedy	2		beep beep
+60.99	carabao	comedy	1	pan=0.1	the car answers
+61.69	cart_roll	foley	-1	len=3	first cart
+62.66	counter	comedy	-2		25
+63.82	counter	comedy	-2	pitch=2	51
+64.92	counter	comedy	0	pitch=4	71
+64.99	carts_many	foley	-2	in=0.3 len=4	the whole line, drone view
+66.29	bamboo_bell	comedy	-4	pan=-0.5	slowest getaway
+68.26	hit_deep	hit	-3	at=peak pitch=-2	516
+69.79	crowd_joy	foley	0	in=0.4 rev=0.3 room=field len=2	free
+70.94	silence	-	-	len=4.1 gap=1	crickets only: the guard alone
+72.49	chair_helmet	comedy	0		his helmet slips
+74.56	gate_burst	comedy	2	pitch=-1 at=peak	what is left of the gate falls over

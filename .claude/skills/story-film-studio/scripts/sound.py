@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import voice  # the key and the address of ElevenLabs
 
 ENDINGS = (".mp3", ".wav", ".m4a", ".ogg", ".flac")
+LIBRARY = Path(__file__).resolve().parent.parent / "sounds"          # every sound made so far, for every film
 EFFECT_PEAK, MUSIC_LUFS, MUSIC_ALONE = -7.0, -29.0, -19.0     # where 0 dB lies: effects; music with a voice; music without one
 die = voice.die
 
@@ -85,7 +86,7 @@ class Film:
         return rows
 
     def file(self, name):
-        return next((p for p in (self.sounds / (name + e) for e in ENDINGS) if p.is_file()), None)
+        return next((p for d in (self.sounds, LIBRARY) for p in (d / (name + e) for e in ENDINGS) if p.is_file()), None)
 
 
 def cmd_check(a):
@@ -138,7 +139,7 @@ def cmd_make(a):
             continue
         data = fetch(path, body)
         old = film.file(name)
-        if old:
+        if old and old.parent == film.sounds:
             old.unlink()
         (film.sounds / (name + ".mp3")).write_bytes(data)
     print(f"{len(done)} sounds {'would be made, nothing was sent' if a.dry_run else 'made'}.")

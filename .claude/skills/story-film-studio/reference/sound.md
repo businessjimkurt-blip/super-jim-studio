@@ -20,3 +20,11 @@ react:0.55	gasp	0	short surprised cartoon gasp, man	1
 - You cannot hear the result. Say so, and ask the person whether a sound is too loud, late or wrong.
 
 Captions know Latin letters with accents, but no peso sign: write "pesos".
+
+## ULTRA FAST PACE: layers
+
+`scripts/sound_fast.py check|mix films/NAME` reads `NAME_sound/layers.tsv` (help: top of the file). Example: `films/PAJOTA`. Sounds come from the library `sounds/README.md` first.
+
+- Measured in the owner's three references: sound follows **actions**, not camera moves. No whoosh per whip; about 5 quiet ones a minute, where the place changes. Steady music (114 to 124 beats a minute) that thins out for 2 to 4 seconds before a punchline. Big booms 1 to 6 a minute. Never total silence.
+- A `silence` line before a joke, with `stay=1` on the crickets and on the one small sound that makes it funny.
+- `check` names every second where an effect covers the voice. Give a huge sound its own pause in the voice (first column of `script.tsv`), which costs nothing.

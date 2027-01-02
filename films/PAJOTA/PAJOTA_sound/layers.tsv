@@ -1,0 +1,69 @@
+# when	sound	bus	dB	options	(what is seen: plan.tsv)
+0.00	plane_cockpit	ambience	-2	out=0.3 len=2.4
+0.62	switch_click	hit	0	rev=0.1
+1.10	plane_sputter	foley	0	pan=-0.4>0.3
+1.90	whoosh_heavy	whoosh	-8	at=peak pan=-0.8>0.8
+2.50	amb_camp_night	ambience	0	loop=1 in=0.4 len=49 stay=1
+2.63	hit_deep	hit	-2	at=peak
+3.43	searchlight	foley	-3	room=field rev=0.3
+4.66	silence			len=0.7 gap=1
+7.77	stamp	hit	0	at=peak
+9.47	fence_wire	foley	0	pan=0.4
+11.53	cell_slam	hit	-5	at=peak rev=0.4 room=field
+13.20	map_paper	foley	0	
+14.10	pencil_stroke	foley	0	pan=-0.2>0.4
+18.33	riser_metal	hit	-6	len=1.2
+19.55	silence			len=3 gap=1
+21.67	hit_deep	hit	0	at=peak stay=1
+22.70	whoosh_heavy	whoosh	-8	at=peak
+22.80	boots_march	foley	0	pan=-0.7>0.5
+22.90	amb_road	ambience	0	len=3
+25.50	clock_tick	comedy	0	pitch=3 len=0.8
+27.20	amb_wind_sky	ambience	-8	len=2
+28.90	searchlight	foley	0	pan=0.6
+30.33	pop_small	comedy	0	at=peak
+31.30	plane_flyby	foley	2	at=peak pan=-1>1 doppler=1
+32.63	neck_creak	comedy	2	
+33.20	clock_tick	comedy	-3	len=1
+34.15	record_stop	comedy	0	
+35.10	ceiling_family	comedy	0	room=small rev=0.2
+36.50	plane_dive	foley	0	out=0.3 len=1.3
+37.73	switch_click	hit	3	
+38.00	plane_sputter	foley	0	len=0.6
+38.50	plane_restart	foley	0	len=0.7
+39.17	plane_backfire_2	hit	6	at=peak rev=0.6 room=field
+39.20	hit_deep	hit	2	at=peak
+40.00	neck_creak	comedy	-1	vary=1
+41.20	whoosh_grass	whoosh	-8	at=peak
+41.40	crawl_grass	foley	3	len=3.5
+45.10	grass_snap	hit	4	at=peak
+45.80	breath_hold	comedy	0	
+46.20	clock_tick	comedy	2	len=0.9
+47.78	padlock	hit	5	at=peak rev=0.3 room=field
+48.00	gate_burst	hit	2	
+48.40	prisoners_run	foley	0	pan=-0.3>0.6
+50.10	whoosh_heavy	whoosh	-8	at=peak pan=-0.9>0.9
+51.67	amb_river_night	ambience	0	len=2
+51.90	rifle_volley	foley	0	pan=-0.3 rev=0.5 room=field
+52.20	tank_come	foley	3	pan=-0.7>-0.1 len=3
+52.95	bullet_by	foley	0	pan=0.8>-0.6
+53.60	plane_flyby	foley	2	at=peak pan=1>-1 doppler=1
+55.72	cannons	hit	4	at=peak
+56.12	explosion_bridge_2	hit	4	len=1.6 out=1.2 at=peak rev=0.5 room=field
+56.30	debris	foley	0	pan=0.3
+56.40	fire_burn	ambience	-4	out=1 len=3
+59.32	whoosh_fast1	whoosh	-8	at=peak
+60.59	horn_toy	comedy	2	
+60.99	carabao	comedy	1	pan=0.1
+61.69	cart_roll	foley	-1	len=3
+62.66	counter	comedy	-2	
+63.82	counter	comedy	-2	pitch=2
+64.92	counter	comedy	0	pitch=4
+64.99	carts_many	foley	-2	in=0.3 len=4
+66.29	bamboo_bell	comedy	-4	pan=-0.5
+67.39	amb_camp_night	ambience	0	loop=1 in=1 len=7.5 stay=1
+68.26	hit_deep	hit	-3	at=peak pitch=-2
+69.79	crowd_joy	foley	0	in=0.4 rev=0.3 room=field len=2
+70.94	silence			len=4.1 gap=1
+72.49	chair_helmet	comedy	0	stay=1
+74.56	gate_burst	comedy	2	pitch=-1 at=peak stay=1
