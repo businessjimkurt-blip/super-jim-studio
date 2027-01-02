@@ -153,6 +153,7 @@ struct World {
   std::function<void(double, Camera&)> camera;
   vec3 wind{0.3, 0, 0.1};                       // metres per second: low fog, dust, rain and snow drift with it
   struct { vec3 at{0, -1e4, 0}, half; } shelter;  // no rain or dust inside this box: the inside of a car, a tent. World axes
+  double start = 0;    // added to the shot clock: a shot that starts at film second 12.9 sets 12.9 and can then use film seconds everywhere
   double shutter = 0;  // ULTRA FAST PACE: seconds the shutter is open, 1 / 60. = real camera motion blur in whips. 0 = tack sharp, the drama look
   double fade = 1, flash = 0;  // fade to black (0..1), flash to white (0..1)
   explicit World(Look l = rk::look("day"));

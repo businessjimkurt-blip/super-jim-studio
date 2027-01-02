@@ -75,7 +75,7 @@ Renderer::Renderer(RenderOpt o) : opt(o) { if (!makeContext()) { fprintf(stderr,
 Renderer::~Renderer() = default;
 
 void Renderer::render(World& w, double t, const std::string& caption, std::vector<uint8_t>& pixels) {
-  auto t0 = Clock::now(); Impl& g = *I; const Look& L = w.look; w.update(t); Camera& cam = w.cam; mat4 view = cam.view(), proj = cam.proj((double)opt.w / opt.h), VP = proj * view; g.solid.clear(); g.clear.clear(); g.tris = 0; g.calls = 0; g.collect(w.root.get(), view);
+  t += w.start; auto t0 = Clock::now(); Impl& g = *I; const Look& L = w.look; w.update(t); Camera& cam = w.cam; mat4 view = cam.view(), proj = cam.proj((double)opt.w / opt.h), VP = proj * view; g.solid.clear(); g.clear.clear(); g.tris = 0; g.calls = 0; g.collect(w.root.get(), view);
   std::stable_sort(g.solid.begin(), g.solid.end(), [](const Draw& a, const Draw& b) { return a.n->order != b.n->order ? a.n->order < b.n->order : a.m->id < b.m->id; }); std::stable_sort(g.clear.begin(), g.clear.end(), [](const Draw& a, const Draw& b) { return a.n->order != b.n->order ? a.n->order < b.n->order : a.z < b.z; }); stats.prepMs = msSince(t0); auto t1 = Clock::now();
   auto soft = [&](const std::string& h) { color c = hex(h); double y = c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722; return mix(c, color{y, y, y}, L.grey); }; color sun = soft(L.sun.col);
 
