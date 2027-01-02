@@ -5,10 +5,10 @@ namespace {
 // ------------------------------------------------------------------ 0 to 7.25: the pilot, the engine, the camp, "It's broken!"
 W cockpitShot() {
   auto w = std::make_shared<World>("dusk"); duskLook(*w, {.far = false, .ground = false}); w->nearShadow = {{0, .5, 0}, 4, 90, .009};
-  cockpit(*w, {.ignition = [](double t) { return 1 - ramp(t, 0.93, 0.99); }, .alarm = [](double t) { return t > 1.0 ? 1. : 0.; }, .shake = [](double) { return 0.4; }, .at = {0, 60, 0}});
+  cockpit(*w, {.ignition = [](double t) { return 1 - ramp(t, 0.84, 0.90); }, .alarm = [](double t) { return t > .89 ? 1. : 0.; }, .shake = [](double) { return 0.4; }, .at = {0, 60, 0}});
   auto a = someone(*w, "pilot", {-.05, 60.10 + sitY("paolo", 0.0), 0}); feels(a, -1, "chew"); bubble(a, -0.35); feels(a, 0.62, "oneBrow");
   nameSign(*w, {.69, 60.41, .552}, 0, .085, -PI / 2); whips(*w, {{.t = 0, .p = {.78, 60.92, .17}, .look = {0, 60.74, .03}, .fov = 60, .drift = {-.10, 0, -.02}}, {.t = .78, .p = {.28, 60.62, .47}, .look = {.72, 60.46, .33}, .fov = 42, .whip = .36, .drift = {.12, -.02, -.04}},
-             {.t = 1.45, .p = {.2, 60.7, .4}, .look = {-.9, 60.9, 1.2}, .fov = 46}}, 1.6);
+             {.t = 1.45, .p = {.2, 60.7, .4}, .look = {-.9, 60.9, 1.2}, .fov = 46, .whip = .36}}, 1.6);
   return w; }
 
 const vec3 UP{-6, 34, 30};   // where the plane hangs over the camp while its engine dies
@@ -90,16 +90,16 @@ W engineShot() {
   auto w = valley(36.45); hangingPlane(*w, {.spinL = [](double t) { return 1 - ramp(t, 37.72, 38.1) + ramp(t, 38.5, 38.95); }, .fire = [](double t) { return t >= 39.17 && t < 39.40 ? 1. : 0.; }, .smoke = [](double t) { return (t > 37.72 && t < 38.3 ? .8 : 0) + (t > 38.45 && t < 38.9 ? .6 : 0); }});
   slam(*w, bigWord("BANG!", 3.2, {.face = "#ffd23e", .side = "#c8281e"}), UP + vec3{1.2, 2.5, -3.6}, PI - .32, 39.20, 1e9, 5); w->tick([](double t, World& q) { q.flash = .8 * std::exp(-std::fabs(t - 39.19) * 18) * (t > 39.13); });
   whips(*w, {{.t = 36.2, .p = UP + vec3{15, -4, -11}, .look = UP + vec3{20, 2, 10}, .fov = 48}, {.t = 36.66, .p = UP + vec3{14, -4.3, -10.5}, .look = UP + vec3{1, .1, 0}, .fov = 46, .whip = .42, .drift = {-1.2, .5, .6}}, {.t = 37.62, .p = UP + vec3{8.2, .6, -6.2}, .look = UP + vec3{4.2, -.05, -2.8}, .fov = 42, .whip = .3, .drift = {-.25, .1, 0}},
-             {.t = 38.98, .p = UP + vec3{5.5, 2.0, -14.5}, .look = UP + vec3{.9, 1.0, -4}, .fov = 48, .whip = .3, .drift = {0, 0, -.8}}, {.t = 39.87, .p = UP + vec3{4, -6, -10}, .look = UP + vec3{0, -30, -24}, .fov = 48, .whip = .42}}, 40);
+             {.t = 38.98, .p = UP + vec3{5.5, 2.0, -14.5}, .look = UP + vec3{.9, 1.0, -4}, .fov = 48, .whip = .3, .drift = {0, 0, -.8}}, {.t = 40.12, .p = UP + vec3{4, -6, -10}, .look = UP + vec3{0, -30, -24}, .fov = 48, .whip = .42}}, 40.3);
   shake(*w, 39.17, 1.3, .6); return w; }
 
 // ------------------------------------------------------------------ 39.65: every guard stares, the grass moves
 W grassShot() {
   auto at = [](int i) { return [=](double t) { return vec3{LANES[i % 3] * .42 + .2 * (i / 3), 0, 27.5 + .9 * (i % 2) + 1.9 * (i / 3) - .62 * (std::min(t, 45.15) - 41)}; }; }; std::vector<std::function<vec3(double)>> B; for (int i = 0; i < 4; i++) B.push_back(at(i));
-  auto w = valley(39.65, {.field = true, .gate = {.yaw = [](double) { return -20.; }, .pitch = [](double) { return -28.; }}, .grass = {.rustles = {{{0, 0, 19}, 44.9, .5}}, .bodies = B}});
+  auto w = valley(39.90, {.field = true, .gate = {.yaw = [](double) { return -20.; }, .pitch = [](double) { return -28.; }}, .grass = {.rustles = {{{0, 0, 19}, 44.9, .5}}, .bodies = B}});
   for (int i = 0; i < 4; i++) { auto r = someone(*w, "ranger" + std::to_string(i + 1), {}, 0, .96); crawl(r, 41, 45.15, at(i)(41), at(i)(45.15)); feels(r, 41, i % 2 ? "sus" : "sure"); eyesPop(r, 45.3 + .05 * i); }
   auto [g, h] = two(*w); auto a = someone(*w, "guard3", {-.3, 0, 1.7}), b = someone(*w, "guard4", {-1.5, 0, 1.8}); int i = 0; for (auto& x : {g, h, a, b}) lookUp(x, 39 + .05 * i++, .2, 1); feels(g, 43.0, "awe"); talkLine(g, 43.12, 44.4, "shout"); lookDown(h, 44.45); suspicious(h, 44.5, -1); talkLine(h, 44.55, 46.15, "worried");
-  nameSign(*w, {1.6, 0, 25.2}, .95, .6, PI); nameSign(*w, {-2.5, 0, 2.2}, .45, .6, .1); whips(*w, {{.t = 39.4, .p = {1, 6, 9}, .look = {1, 30, 2}, .fov = 46}, {.t = 39.87, .p = {.5, 1.2, 6.6}, .look = {.35, 1.42, 1.7}, .fov = 36, .whip = .42, .drift = {0, 0, -.25}}, {.t = 41.22, .p = {.45, .62, 22.9}, .look = {0, .52, 27}, .fov = 37, .whip = .46, .drift = {-.12, 0, -.42}, .arc = 2},
+  nameSign(*w, {1.6, 0, 25.2}, .95, .6, PI); nameSign(*w, {-2.5, 0, 2.2}, .45, .6, .1); whips(*w, {{.t = 39.65, .p = {1, 6, 9}, .look = {1, 30, 2}, .fov = 46}, {.t = 40.12, .p = {.5, 1.2, 6.6}, .look = {.35, 1.42, 1.7}, .fov = 36, .whip = .42, .drift = {0, 0, -.25}}, {.t = 41.22, .p = {.45, .62, 22.9}, .look = {0, .52, 27}, .fov = 37, .whip = .46, .drift = {-.12, 0, -.42}, .arc = 2},
              {.t = 43.06, .p = {.7, 1.5, 4.4}, .look = {.98, 1.6, 1.6}, .fov = 30, .whip = .38, .drift = {0, 0, -.2}}, {.t = 44.50, .p = {2.0, 1.1, 4.2}, .look = {2.2, 1.12, 1.8}, .fov = 27, .whip = .26, .drift = {0, 0, -.25}}, {.t = 45.34, .p = {.3, .42, 21.2}, .look = {0, .52, 25}, .fov = 34, .whip = .32, .drift = {0, 0, .1}},
              {.t = 46.42, .p = {1, 1.5, 20}, .look = {14, 3, 10}, .fov = 44, .whip = .42}}, 46.6);
   return w; }
@@ -109,7 +109,7 @@ W gateShot() {
   auto open = [](double t) { return ramp(t, 47.95, 48.3) * 1.02 - .05 * ramp(t, 48.3, 48.5); }; auto w = valley(46.20, {.gate = {.gateL = open, .gateR = open, .lockBreak = 47.78}}); slam(*w, bigWord("7:45", 2.2, {.face = "#ffe9b0"}), {0, 0, 4.2}, -.05, 46.50, 47.05, 6);
   const char* who[] = {"prisoner1", "prisoner2", "prisoner3", "prisoner4", "prisoner5", "prisoner6", "ranger1", "ranger2"}; for (int i = 0; i < 16; i++) { const double x = (i % 4 - 1.5) * .95, z = -2.9 - 1.2 * (i / 4) - .3 * (i % 2), v = 3.6 + .25 * (i % 3); auto a = someone(*w, who[i % 8], {x, 0, z}); go(a, 48.0, 50.55, {x, 0, z}, {x * 1.5, 0, z + 2.55 * v}); feels(a, 0, i % 3 ? "joy" : "haha"); }
   whips(*w, {{.t = 45.95, .p = {3, 1.6, 12}, .look = {-12, 3, 16}, .fov = 44}, {.t = 46.42, .p = {.6, 1.4, 12.2}, .look = {0, 1.7, 0}, .fov = 40, .whip = .42, .drift = {0, 0, -1}}, {.t = 47.36, .p = {.5, 1.56, 1.45}, .look = {0, 1.42, .2}, .fov = 34, .whip = .34, .drift = {-.05, 0, -.12}},
-             {.t = 48.22, .p = {.9, 1.25, 5.2}, .look = {0, 1.4, -1}, .fov = 46, .whip = .34, .drift = {.1, .1, 2.6}}, {.t = 49.42, .p = {-2.0, 1.9, -12}, .look = {2.5, 1.5, -27}, .fov = 50, .whip = .36, .drift = {.2, 0, -.7}}, {.t = 50.42, .p = {2, 2, -14}, .look = {20, 2.5, -6}, .fov = 46, .whip = .42}}, 50.6);
+             {.t = 48.22, .p = {.9, 1.25, 6.6}, .look = {0, 1.35, -1}, .fov = 46, .whip = .34, .drift = {.1, .05, .9}}, {.t = 49.42, .p = {-2.0, 1.9, -12}, .look = {2.5, 1.5, -27}, .fov = 50, .whip = .36, .drift = {.2, 0, -.7}}, {.t = 50.42, .p = {2, 2, -14}, .look = {20, 2.5, -6}, .fov = 46, .whip = .42}}, 50.6);
   shake(*w, 47.78, .8, .4); return w; }
 
 // ------------------------------------------------------------------ 50.20: the bridge
@@ -120,17 +120,17 @@ W bridgeShot() {
   const char* who[] = {"guerrilla1", "pajota", "guerrilla2", "guerrilla3"}; const vec3 at[] = {{75.2, 0, 1.7}, {75.6, 0, 3.0}, {75.0, 0, 4.2}, {75.4, 0, 14.6}}; for (int i = 0; i < 4; i++) { auto a = someone(*w, who[i], at[i]); feels(a, 0, i == 1 ? "clever" : "sus"); if (i != 1) carry(a, 0, "aimR"); }
   nameSign(*w, {80.2, 0, 12.9}, .8, 1.1, -PI / 2); whips(*w, {{.t = 49.95, .p = {82, 1.8, 14}, .look = {70, 2.4, 26}, .fov = 44}, {.t = 50.42, .p = {81.2, 1.55, 6.2}, .look = {75.4, 1.15, 3.0}, .fov = 34, .whip = .42, .drift = {-.35, 0, -.1}}, {.t = 51.56, .p = {70.6, 2.3, 10.6}, .look = {92, .7, 8.8}, .fov = 40, .whip = .36, .drift = {1.0, 0, 0}},
              {.t = 52.66, .p = {98.6, 1.25, 12.6}, .look = {105, 1.15, 9}, .fov = 42, .whip = .36, .drift = {-.2, 0, .1}}, {.t = 53.60, .p = {96, 2.2, 17.5}, .look = {62, 15, 6}, .fov = 46, .whip = .36, .glance = {18, 0, 0}}, {.t = 54.92, .p = {92.5, 5.2, 23.5}, .look = {101, 4.6, 9}, .fov = 50, .whip = .34, .drift = {0, 0, .6}},
-             {.t = 55.86, .p = {76.5, 3.4, 18.5}, .look = {91, 1.6, 8.5}, .fov = 48, .whip = .34, .drift = {-.7, .2, .5}}, {.t = 57.17, .p = {74, 2.5, 19}, .look = {58, 2, 26}, .fov = 44, .whip = .44}}, 57.3);
+             {.t = 55.86, .p = {76.5, 3.4, 18.5}, .look = {91, 1.6, 8.5}, .fov = 48, .whip = .34, .drift = {-.7, .2, .5}}, {.t = 57.40, .p = {74, 2.5, 19}, .look = {58, 2, 26}, .fov = 44, .whip = .44}}, 57.6);
   shake(*w, 51.92, .35, .4); shake(*w, B, 2.2, .7); return w; }
 
 // ------------------------------------------------------------------ 56.95: the getaway car
 /** Somebody sits on a cart. The legs are in the straw. */
 void ride(A a, int seat, const Path& x, double t0, double t1, double seed = 1) { const vec3 d{0, -.42, 0}; a->key({.t = t0 - .01, .dur = 0, .at = cartSeatAt(x, seat, t0, seed) + d}); a->key({.t = t0, .dur = t1 - t0, .ease = "linear", .at = cartSeatAt(x, seat, t1, seed) + d}); }
 W walkShot() {
-  auto w = trailWorld([](double) { return 0.0; }); w->start = 56.95; shadowFollows(*w, 7, 13); const char* who[] = {"prisoner6", "prisoner2", "ranger3", "prisoner4", "prisoner5"}; for (int i = 0; i < 5; i++) { const vec3 a{-1.9 + i * 1.02, 0, .25 * (i % 2)}; auto p = someone(*w, who[i], a); go(p, 56.8, 62, a, a + vec3{1.3, 0, 0}); feels(p, 0, i == 2 ? "nervous" : "tired"); p->key({.t = 56.9, .dur = 0, .lean = 9.0 + i}); slowBlink(p, 57.8 + .22 * i); }
+  auto w = trailWorld([](double) { return 0.0; }); w->start = 57.18; shadowFollows(*w, 7, 13); const char* who[] = {"prisoner6", "prisoner2", "ranger3", "prisoner4", "prisoner5"}; for (int i = 0; i < 5; i++) { const vec3 a{-1.9 + i * 1.02, 0, .25 * (i % 2)}; auto p = someone(*w, who[i], a); go(p, 56.8, 62, a, a + vec3{1.3, 0, 0}); feels(p, 0, i == 2 ? "nervous" : "tired"); p->key({.t = 56.9, .dur = 0, .lean = 9.0 + i}); slowBlink(p, 57.8 + .22 * i); }
   auto r = someone(*w, "ranger1", {7.4, 0, .4}), m = someone(*w, "mucci", {8.5, 0, .3}); feels(r, 0, "sweatSmile"); feels(m, 0, "nervous"); look(r, 59.5, -.9, 0); look(r, 59.9, .9, 0); look(m, 59.7, .9, 0); look(m, 60.1, -.9, 0);
   const Path x = [](double) { return 20.; }; cart(*w, {.x = x, .mark = true, .look = [](double t) { return -.25 * ramp(t, 60.95, 61.1); }}); auto f = someone(*w, "farmer", {20, 1, 0}); ride(f, 0, x, 57, 62); feels(f, 0, "proud"); talkLine(f, 60.75, 61.5, "happy");
-  nameSign(*w, {-3.6, 0, -1.9}, .9, .8, 0); whips(*w, {{.t = 56.7, .p = {0, 1.8, 8}, .look = {-16, 2, 14}, .fov = 42}, {.t = 57.17, .p = {.1, 1.35, 6.3}, .look = {.4, 1.05, 0}, .fov = 38, .whip = .44, .drift = {.3, 0, -.4}}, {.t = 58.45, .p = {1.3, 1.15, 3.5}, .look = {1.6, 1.15, 0}, .fov = 32, .whip = .3, .drift = {.25, 0, 0}},
+  nameSign(*w, {-3.6, 0, -1.9}, .9, .8, 0); whips(*w, {{.t = 56.93, .p = {0, 1.8, 8}, .look = {-16, 2, 14}, .fov = 42}, {.t = 57.40, .p = {.1, 1.35, 6.3}, .look = {.4, 1.05, 0}, .fov = 38, .whip = .44, .drift = {.3, 0, -.4}}, {.t = 58.45, .p = {1.3, 1.15, 3.5}, .look = {1.6, 1.15, 0}, .fov = 32, .whip = .3, .drift = {.25, 0, 0}},
              {.t = 59.42, .p = {7.9, 1.5, 4.4}, .look = {7.95, 1.3, .3}, .fov = 32, .whip = .32, .drift = {0, 0, -.2}}, {.t = 60.66, .p = {27.3, 1.75, 2.5}, .look = {23, 1.55, .1}, .fov = 36, .whip = .36, .drift = {-.9, -.1, -.5}}, {.t = 61.84, .p = {27, 1.6, 4}, .look = {34, 2, -8}, .fov = 44, .whip = .42}}, 62);
   return w; }
 
@@ -149,13 +149,13 @@ W cartsShot() {
 
 // ------------------------------------------------------------------ 70.94: "But your gate is."
 W aloneShot() {
-  auto w = valley(70.72, {.gate = {.gateL = [](double) { return 1.; }, .gateR = [](double) { return .12; }, .lockBreak = 1, .gateFall = 74.02}}); auto g = someone(*w, "guard", {-.9, 0, 2.4}); feels(g, 0, "nervous"); talkLine(g, 71.0, 72.8, "grave"); hatSlip(g, 72.5, 1e9); auto p = someone(*w, "pajota", {3.3, 0, 3.0}); feels(p, 0, "deadpan"); look(p, 72.9, -.7, -.1); talkLine(p, 73.17, 75.0, "calm"); feels(p, 74.75, "clever"); jawDrop(g, 74.2);
+  auto w = valley(70.72, {.gate = {.gateL = [](double) { return 1.; }, .gateR = [](double) { return .12; }, .lockBreak = 1, .gateFall = 74.02}}); auto g = someone(*w, "guard", {-.9, 0, 2.4}); feels(g, 0, "nervous"); talkLine(g, 71.0, 72.8, "grave"); hatSlip(g, 72.10, 1e9); auto p = someone(*w, "pajota", {3.3, 0, 3.0}); feels(p, 0, "deadpan"); look(p, 72.9, -.7, -.1); talkLine(p, 73.17, 75.0, "calm"); feels(p, 74.75, "clever"); jawDrop(g, 74.2);
   whips(*w, {{.t = 70.5, .p = {-8, 1.6, 8}, .look = {-22, 2, 2}, .fov = 42}, {.t = 70.94, .p = {-.4, 1.5, 8.4}, .look = {-.3, 1.7, 0}, .fov = 40, .whip = .42, .drift = {-.02, 0, -.75}}, {.t = 73.06, .p = {3.15, 1.25, 5.9}, .look = {3.3, 1.26, 3}, .fov = 28, .whip = .3, .drift = {0, 0, -.1}}, {.t = 74.12, .p = {.6, 1.6, 9.4}, .look = {.7, 1.55, 0}, .fov = 40, .whip = .3}}, 76.2);
   shake(*w, 74.54, 1, .5); return w; }
 }  // namespace
 
 RK_SCENE(PAJOTA) {
   Film f = joinShots({{"cockpit", 1.25, cockpitShot}, {"sputter", 1.10, sputterShot}, {"camp", 4.90, campShot}, {"y1945", 5.70, yearShot}, {"hut", 9.70, hutShot}, {"road", 3.40, roadShot}, {"field", 3.55, fieldShot}, {"lookup", 4.52, lookupShot}, {"dinner", 2.33, dinnerShot},
-                      {"engine", 3.20, engineShot}, {"grass", 6.55, grassShot}, {"gate", 4.00, gateShot}, {"bridge", 6.75, bridgeShot}, {"walk", 4.67, walkShot}, {"carts", 9.10, cartsShot}, {"alone", 4.5, aloneShot}});
+                      {"engine", 3.45, engineShot}, {"grass", 6.30, grassShot}, {"gate", 4.00, gateShot}, {"bridge", 6.98, bridgeShot}, {"walk", 4.44, walkShot}, {"carts", 9.10, cartsShot}, {"alone", 5.15, aloneShot}});
   f.wide = true; return f;
 }

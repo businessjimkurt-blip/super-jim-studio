@@ -1,8 +1,8 @@
 # when	sound	bus	dB	options	(what is seen: plan.tsv)
 2.63	heist_cut	music	3		cut on the beat: stop on the BANG 39.17, drop on the padlock 47.78, last chord on free 70
 0.00	plane_cockpit	ambience	-2	out=0.3 len=2.4
-0.95	switch_click	hit	0	rev=0.1
-1.18	plane_sputter	foley	0	pan=-0.4>0.3
+0.87	switch_click	hit	0	rev=0.1
+1.08	plane_sputter	foley	0	pan=-0.4>0.3
 1.90	whoosh_heavy	whoosh	-8	at=peak pan=-0.8>0.8
 2.50	amb_camp_night	ambience	0	loop=1 in=0.4 len=49 stay=1
 2.63	hit_deep	hit	-2	at=peak
@@ -62,9 +62,9 @@
 64.92	counter	comedy	0	pitch=4
 64.99	carts_many	foley	-2	in=0.3 len=4
 66.29	bamboo_bell	comedy	-4	pan=-0.5
-67.39	amb_camp_night	ambience	0	loop=1 in=1 len=7.5 stay=1
+67.39	amb_camp_night	ambience	0	loop=1 in=1 len=9 stay=1
 68.26	hit_deep	hit	-3	at=peak pitch=-2
 69.79	crowd_joy	foley	0	in=0.4 rev=0.3 room=field len=2
-70.94	silence			len=4.1 gap=1
-72.49	chair_helmet	comedy	0	stay=1
+70.94	silence			len=5.2 gap=1
+72.09	chair_helmet	comedy	0	stay=1
 74.56	gate_burst	comedy	2	pitch=-1 at=peak stay=1
