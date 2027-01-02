@@ -1,4 +1,5 @@
 # when	sound	bus	dB	options	(what is seen: plan.tsv)
+2.63	heist_cut	music	3		cut on the beat: stop on the BANG 39.17, drop on the padlock 47.78, last chord on free 70
 0.00	plane_cockpit	ambience	-2	out=0.3 len=2.4
 0.62	switch_click	hit	0	rev=0.1
 1.10	plane_sputter	foley	0	pan=-0.4>0.3

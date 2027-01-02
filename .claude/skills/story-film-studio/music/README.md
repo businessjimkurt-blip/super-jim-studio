@@ -12,3 +12,4 @@ Made with the owner's ElevenLabs account. To use one again for free, copy it int
 | `two_hundred_letters.mp3` | 0:34, use the first 0:29 | slow piano and solo cello, tears and wonder; loud, turn down 7 dB | ANG LAPIS 3 |
 | `hopeful_run.mp3` | 0:26, last 4 s silent | quick pizzicato, guitar, piano; running, funny and hopeful | ANG LAPIS 3 |
 | `reunion_ending.mp3` | 0:20, chord at 0:11 rings out | piano, guitar, cello; meeting again, clear ending | ANG LAPIS 3 |
+| `heist_116.mp3` | 1:16, music ends at 1:10 | funny sneaky heist at 116 beats a minute (bar 2.069 s, downbeats at 4.19 + n x 2.069): plucks and bass, rests at 0:03, 0:11, 0:23; big stop 0:31.1; riser from 0:33.2, full brass and drums from 0:35.18 to the end | PAJOTA, ULTRA FAST PACE |
