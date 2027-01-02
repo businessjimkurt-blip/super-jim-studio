@@ -1,28 +1,25 @@
 # when	sound	bus	dB	options	what is seen
+# references: whips have no whoosh, actions have sound. Only 5 quiet whooshes, on changes of place; hits start 0-2 frames early; silence is never total (floor -20 dB)
 0.00	plane_cockpit	ambience	-2	out=0.3 len=2.4	plane fills the picture
 0.62	switch_click	hit	3	rev=0.1	finger flips the switch on "switched"
 1.10	plane_sputter	foley	0	pan=-0.4>0.3	engine dies on "off"
-1.90	whoosh_heavy	whoosh	0	at=peak pan=-0.8>0.8	whip down to the camp
+1.90	whoosh_heavy	whoosh	-8	at=peak pan=-0.8>0.8	whip down to the camp
 2.50	amb_camp_night	ambience	0	loop=1 in=0.4 len=33	crickets
 2.63	hit_deep	hit	-2	at=peak	camp revealed
 3.43	searchlight	foley	-3	room=field rev=0.3	guards under the searchlight
 4.66	silence	-	-	len=0.7 gap=1	silence after "On purpose."
-7.10	whoosh_fast1	whoosh	0	at=peak pan=0.7>-0.7	whip to the fence
 7.77	stamp	hit	0	at=peak	1945 stamped into the world
 9.47	fence_wire	foley	0	pan=0.4	barbed wire close
 11.53	cell_slam	hit	1	at=peak rev=0.4 room=field	"locked up"
-13.00	whoosh_fast2	whoosh	0	at=peak pan=-0.7>0.7	whip to the Rangers
 13.20	map_paper	foley	0		map on the table
 14.10	pencil_stroke	foley	0	pan=-0.2>0.4	red line straight into the camp on "storm"
-15.50	whoosh_fast1	whoosh	-2	at=peak pan=0.6>-0.6 vary=1	whip to Pajota
 18.33	riser_metal	hit	-6	len=1.2	everybody waits for the answer
 19.55	silence	-	-	len=3 gap=1	only crickets under "Sir, with all due respect"
 21.67	hit_deep	hit	0	at=peak	"suicide"
-22.70	whoosh_heavy	whoosh	0	at=peak	up over the road
+22.70	whoosh_heavy	whoosh	-8	at=peak	up over the road
 22.80	boots_march	foley	0	pan=-0.7>0.5	troops everywhere
 22.90	amb_road	ambience	0	len=3	trucks
 25.50	clock_tick	comedy	0	pitch=3 len=0.8	one day passes, sun and moon race
-26.00	whoosh_fast2	whoosh	0	at=peak vary=1	new problem
 27.20	amb_wind_sky	ambience	-8	len=2	wide empty field
 28.90	searchlight	foley	0	pan=0.6	light hits the camera on "see you"
 30.33	pop_small	comedy	0	at=peak	Pajota's eyes open
@@ -38,7 +35,7 @@
 39.17	plane_backfire	hit	6	at=peak rev=0.6 room=field	BANG
 39.20	hit_deep	hit	2	at=peak	sub under the BANG
 40.00	neck_creak	comedy	-1	vary=1	guards stare
-41.20	whoosh_grass	whoosh	0	at=peak	camera drops into the grass
+41.20	whoosh_grass	whoosh	-8	at=peak	camera drops into the grass
 41.40	crawl_grass	foley	3	len=3.5	Rangers below, very close
 45.10	grass_snap	hit	4	at=peak	something moves
 45.80	breath_hold	comedy	0		everybody freezes
@@ -46,7 +43,7 @@
 47.78	padlock	hit	5	at=peak rev=0.3 room=field	padlock gone
 48.00	gate_burst	hit	2		gate flies open
 48.40	prisoners_run	foley	0	pan=-0.3>0.6	they run
-50.10	whoosh_heavy	whoosh	0	at=peak pan=-0.9>0.9	whip down the road
+50.10	whoosh_heavy	whoosh	-8	at=peak pan=-0.9>0.9	whip down the road
 51.67	amb_river_night	ambience	0	len=2	bridge
 51.90	rifle_volley	foley	0	pan=-0.3 rev=0.5 room=field	Pajota's men fire
 52.20	tank_come	foley	3	pan=-0.7>-0.1 len=3	tanks
@@ -56,7 +53,7 @@
 55.45	explosion_bridge	hit	5	at=peak rev=0.5 room=field	bridge
 55.60	debris	foley	0	pan=0.3	rain of wood
 56.10	fire_burn	ambience	-4	out=1 len=3	behind the prisoners
-58.43	whoosh_fast1	whoosh	0	at=peak	search for a car
+58.43	whoosh_fast1	whoosh	-8	at=peak	search for a car
 59.70	horn_toy	comedy	2		beep beep
 60.10	carabao	comedy	4	pan=0.1	the car answers
 60.80	cart_roll	foley	1	len=3	first cart
