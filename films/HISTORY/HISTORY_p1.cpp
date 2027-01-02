@@ -1,5 +1,5 @@
 // Part 1, seconds 37.2 to 91.2: the cave, the boats, the gold, the oldest receipt.
-#include "hist_people.h"
+#include "hist_places.h"   // all parts include the same header: the table of people lives in an anonymous namespace
 namespace {
 W caveShot() {
   auto w = std::make_shared<World>("day"); w->start = 37.2; light(*w, MORNING, true, 9); w->look.expo *= 1.05;

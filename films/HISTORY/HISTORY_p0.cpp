@@ -1,5 +1,5 @@
 // Part 0, seconds 0 to 37.2: the broken plane, four words, the title.
-#include "hist_people.h"
+#include "hist_places.h"   // all parts include the same header: the table of people lives in an anonymous namespace
 namespace {
 const vec3 UP{-6, 34, 30};
 W cockpitShot() {
