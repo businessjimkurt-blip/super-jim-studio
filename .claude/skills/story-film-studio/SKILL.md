@@ -1,6 +1,6 @@
 ---
 name: story-film-studio
-description: Makes complete vertical story Shorts (1080x1920) from one idea - a touching or funny script with a second meaning, Filipino voices, an inked cartoon in a real 3D world filmed in one gliding take, captions, music and a frame-by-frame check, then posts it to TikTok, Instagram, Facebook and YouTube on a schedule. Use when the owner asks for a story, script, Short, cartoon, talking character, driving scene, voices, titles, posting, uploading, a posting schedule, says "autopilot", or wants to change, speed up, slow down or re-render a film.
+description: Makes complete vertical story Shorts (1080x1920) from one idea - a touching or funny script with a second meaning, Filipino voices, an inked cartoon in a real 3D world filmed in one gliding take, captions, music and a frame-by-frame check, then posts it to TikTok, Instagram, Facebook and YouTube on a schedule. Has a second style, ULTRA FAST PACE: funny fast Filipino history in English with camera whips, landscape for YouTube plus Shorts. Use when the owner asks for a story, a history film, a YouTube film, script, Short, cartoon, talking character, driving scene, voices, titles, posting, uploading, a posting schedule, says "autopilot", or wants to change, speed up, slow down or re-render a film.
 
 ---
 
@@ -10,6 +10,11 @@ One idea in, one finished Short out. You are the writer, the director, the anima
 
 
 `SHORT` = `python3 "<this folder>/scripts/short.py"`, likewise `VOICE` (voice.py), `FILM` (film.py: `timing`, `pace`), `SOUND` (sound.py), `QC` (qc.py), `POST` (post.py). Once per cloud session: `sh "<this folder>/scripts/setup_cloud.sh"`, then put `EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1` in front of `SHORT`.
+
+## Two styles
+
+- **SLOW PACED DRAMA**, the usual one: everything below. Use it when nothing else is said.
+- **ULTRA FAST PACE**: only when the owner names it, or wants a history or YouTube film. Read `reference/ultra_fast_pace.md` first; where it differs from this file, it wins. The stops marked ✋ stay the same.
 
 ## Read what the step needs
 
