@@ -217,6 +217,9 @@ def main():
     s = c.add_parser("make"); s.add_argument("folder"); s.add_argument("--dry-run", action="store_true"); s.add_argument("--again", default=""); s.set_defaults(run=cmd_make)
     s = c.add_parser("mix"); s.add_argument("folder"); s.add_argument("input"); s.add_argument("output"); s.set_defaults(run=cmd_mix)
     a = p.parse_args()
+    f = Path(a.folder)
+    if a.cmd != "make" and (f / f"{f.resolve().name}_sound" / "layers.tsv").exists():  # ULTRA FAST PACE: many layers, another mixer with the same commands
+        sys.exit(subprocess.run([sys.executable, str(Path(__file__).with_name("sound_fast.py")), *sys.argv[1:]]).returncode)
     a.run(a)
 
 

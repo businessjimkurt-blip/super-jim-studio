@@ -30,7 +30,7 @@ Fly whipPath(std::vector<Whip> S, double until, FastOpt o = {}) {
 }
 void whips(World& w, std::vector<Whip> stops, double until, FastOpt o = {}) { w.camera = whipPath(std::move(stops), until, o); w.shutter = o.shutter; }
 /** Adds a blow to the camera that is already set: explosions, a gate, the BANG. */
-void shake(World& w, double at, double k = 1, double len = 0.6) { auto f = w.camera; w.camera = [=](double t, Camera& c) { f(t, c); const double s = t - at; if (s < 0 || s > len * 2) return; const double a = 0.02 * k * std::exp(-4 * s / len); c.rot = c.rot * eulerYXZ(a * std::sin(s * 71), a * std::sin(s * 57 + 1), a * 0.8 * std::sin(s * 63 + 2)); }; }
+void shake(World& w, double at, double k = 1, double len = 0.6) { auto f = w.camera; w.camera = [=](double t, Camera& c) { f(t, c); const double s = t - at; if (s < 0 || s > len * 2) return; const double a = 0.015 * k * std::exp(-4 * s / len); c.rot = c.rot * eulerYXZ(a * std::sin(s * 47), a * std::sin(s * 38 + 1), a * 0.8 * std::sin(s * 42 + 2)); }; }
 struct WordOpt { std::string face = "#fff3d2", side = "#b3261e"; double depth = 0.28, glow = 0.35, gap = 0.03; std::string font = "Anton-Regular"; };   // depth and gap in heights of the word
 /** A word as real, thick letters that stand in the world: only for key words (1945, SUICIDE, 516). Foot on y = 0, middle on x = 0, readable from +z. height in metres. */
 N bigWord(const std::string& text, double height, WordOpt o = {}) {
