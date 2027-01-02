@@ -51,7 +51,7 @@ struct PressArm {
     // a card across the whole picture, well in front of everything, only as big as the arm
     const double edge = 0.05 * Q; double x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; auto add = [&](const Dot& d) { x0 = std::min(x0, d.x - d.r); x1 = std::max(x1, d.x + d.r); y0 = std::min(y0, d.y - d.r); y1 = std::max(y1, d.y + d.r); }; for (auto& d : arm) add(d); add({ball.x, ball.y, ball.r * 2}); add(end);
     x0 = std::max(x0 - edge, -tanH * 1.04); x1 = std::min(x1 + edge, tanH * 1.04); y0 = std::max(y0 - edge, -tanV * 1.04); y1 = std::min(y1 + edge, tanV * 1.04); if (x1 - x0 < 1 || y1 - y0 < 1) { card->visible = false; return; }
-    const double px = 960 / tanV * 1.1; const int ww = (int)(tanH * 2.08 * px), hh = (int)(tanV * 2.08 * px); if (!map || ww != w || hh != h) { w = ww; h = hh; map = std::make_shared<Texture>(w, h); mat->s.map = map; }
+    const double px = viewHalf / tanV * 1.1; const int ww = (int)(tanH * 2.08 * px), hh = (int)(tanV * 2.08 * px); if (!map || ww != w || hh != h) { w = ww; h = hh; map = std::make_shared<Texture>(w, h); mat->s.map = map; }
     const double D = 0.05; const vec3 C = cam.pos + F * D; card->local = inverse(M) * mat4::compose(C, cam.rot, {tanH * 2.08 * D / Q, tanV * 2.08 * D / Q, 1});
     Canvas& c = map->c; c.setTransform(1, 0, 0, 1, 0, 0); c.clear(); c.save(); c.setTransform(px, 0, 0, px, w / 2.0, h / 2.0);
     const double sx = dot(W.sunDir, R), sy = -dot(W.sunDir, U), sl = std::max(0.3, std::hypot(sx, sy)); draw(c, arm, ball, end, {sx / sl, sy / sl}); c.restore(); map->dirty = true;

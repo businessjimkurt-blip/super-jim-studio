@@ -18,7 +18,7 @@ inline void people(const Node& n, std::vector<Egg>& l, const mat4& up = {}) { if
 /** Where the sheets sit on screen. A corner (u, v) of the unit square goes to X = (a u + b v + c) / (g u + h v + i), and so on. */
 struct Frame { double x[3], y[3], w[3]; bool full = true; };
 inline Frame whole(const Camera& c, double aspect) { const double q = std::tan(rad(c.fov) / 2) * 1.02; return {{2 * q * aspect, 0, -q * aspect}, {0, 2 * q, -q}, {0, 0, 1}}; }
-constexpr double ASPECT = 1080.0 / 1920;
+#define ASPECT (rk::viewAspect)
 /** A tiny picture of how far away the solid things are, drawn once a frame: air behind a thing then goes on the sheets behind it, and no sheet leaves a mark where it passes through. Things made with many() are left out. */
 struct Depth {
   static constexpr int W = 90, H = 160; std::vector<float> z, back, raw; const World* w = nullptr; double t = -1; vec3 at; quat q;

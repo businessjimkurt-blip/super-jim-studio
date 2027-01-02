@@ -36,8 +36,8 @@ def look(path, loud=(-17.0, -13.0)):
     if not video:
         return ["there is no picture in it"], notes
     size = (video["width"], video["height"])
-    if size not in ((1080, 1920), (540, 960)):
-        faults.append(f"size {size[0]} x {size[1]}, expected 1080 x 1920")
+    if size not in ((1080, 1920), (540, 960), (1920, 1080), (960, 540)):
+        faults.append(f"size {size[0]} x {size[1]}, expected 1080 x 1920 or 1920 x 1080")
     n, d = map(int, video["avg_frame_rate"].split("/"))
     fps = n / d if d else 0
     if abs(fps - 30) > 0.01:

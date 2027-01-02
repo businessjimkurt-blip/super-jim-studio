@@ -321,8 +321,14 @@ def take_stills(scene, times, labels, full, folder):
     return made
 
 
+def tallness(path):
+    """height / width: 16/9 for a Short, 9/16 for a landscape film"""
+    w, h = run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", path], capture_output=True, text=True).stdout.strip().split(",")[:2]
+    return int(h) / int(w)
+
+
 def sheet_of(pictures, labels, cols, width, target):
-    height = round(width * 16 / 9 / 2) * 2
+    height = round(width * tallness(pictures[0]) / 2) * 2
     with scratch() as tmp:
         for k, p in enumerate(pictures):
             shutil.copyfile(p, os.path.join(tmp, f"{k:04d}.png"))
@@ -395,7 +401,7 @@ def cmd_sheet(a):
             stop(f"There is no film {p}")
         length = float(run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=duration", "-of", "csv=p=0", p], capture_output=True, text=True).stdout.strip().splitlines()[0].strip(","))
         step = max(1, round((a.every or max(0.2, length / 30)) * FPS))
-        height = round(a.width * 16 / 9 / 2) * 2
+        height = round(a.width * tallness(p) / 2) * 2
         frames = raw_frames(["-i", p], a.width, height, f"select=not(mod(n\\,{step})),")
         target = p.with_name(p.stem + "_sheet.jpg")
         write_sheet(frames, [f"{k * step / FPS:.2f}" for k in range(len(frames))], a.width, height, a.cols, target)
@@ -490,7 +496,7 @@ def make_film(a, half):
     shots = s.shots()
     target = s.out / (s.stem + ("_preview" if half else "") + ".mp4")
     target.parent.mkdir(parents=True, exist_ok=True)
-    print(f"{s.stem}: {'half size 540 x 960' if half else 'full size 1080 x 1920'}, 30 frames a second")
+    print(f"{s.stem}: {'half size' if half else 'full size'}, 30 frames a second")
     with scratch() as tmp:
         silent = os.path.join(tmp, "film.mp4")
         folder = s.out / ("shots_preview" if half else "shots")

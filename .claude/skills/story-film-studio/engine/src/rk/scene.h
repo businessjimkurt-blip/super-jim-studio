@@ -84,6 +84,7 @@ struct Surf {
   bool colorWrite = true;
   std::string key = "";                // makes two otherwise equal materials separate
 };
+inline double viewAspect = 1080.0 / 1920, viewHalf = 960;  // width / height and half the height of the picture at full size: 16.0 / 9 and 540 for Film::wide
 inline uint32_t materialCount = 0;
 struct Material {
   color col; Surf s; uint32_t id = materialCount++;  // order of creation: things are drawn in this order, so a frame comes out the same in every run
@@ -152,6 +153,7 @@ struct World {
   std::function<void(double, Camera&)> camera;
   vec3 wind{0.3, 0, 0.1};                       // metres per second: low fog, dust, rain and snow drift with it
   struct { vec3 at{0, -1e4, 0}, half; } shelter;  // no rain or dust inside this box: the inside of a car, a tent. World axes
+  double shutter = 0;  // ULTRA FAST PACE: seconds the shutter is open, 1 / 60. = real camera motion blur in whips. 0 = tack sharp, the drama look
   double fade = 1, flash = 0;  // fade to black (0..1), flash to white (0..1)
   explicit World(Look l = rk::look("day"));
   World(const std::string& l) : World(rk::look(l)) {}
@@ -172,7 +174,8 @@ std::function<void(double, Camera&)> cameraPath(std::vector<Stop> stops);
 // ================================================================== films
 struct Word { std::string text; double from, to = 1e9; };
 struct Cut { std::string name; double from = 0, to = 0, speed = 1; };  // one shot's place in the finished film, seconds
-struct Film { double from = 0, to = 3; std::shared_ptr<World> world; std::vector<Word> captions; std::function<World*(double)> pick; std::string audio; std::function<double(double)> clock; std::vector<Cut> cuts; };  // pick: which world to show at time t (cuts); default: world. clock: film time -> that world's own time
+// wide: 1920 x 1080 for YouTube in place of 1080 x 1920
+struct Film { double from = 0, to = 3; std::shared_ptr<World> world; std::vector<Word> captions; std::function<World*(double)> pick; std::string audio; std::function<double(double)> clock; std::vector<Cut> cuts; bool wide = false; };  // pick: which world to show at time t (cuts); default: world. clock: film time -> that world's own time
 /** One shot of a film: its name, how long it runs on screen, and a function that builds its world. Every shot has its own clock, starting at 0. */
 struct Shot { std::string name; double length; std::function<std::shared_ptr<World>()> build; double speed = 1; };
 /** Joins shots into a film. Lengths and speeds can be changed without a rebuild in a text file next to the scene's source: scenes/launch.cpp reads scenes/launch_timing.txt,

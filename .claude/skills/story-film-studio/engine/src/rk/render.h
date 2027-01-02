@@ -1,5 +1,5 @@
 // Renderer: scene at 2x size with 4x multisampling in half float -> soft contact shading -> ink on depth edges -> bloom -> film curve -> caption.
-// No motion blur: the look is tack sharp even in whip moves.
+// World::shutter > 0 adds camera motion blur (ULTRA FAST PACE); without it the look is tack sharp even in fast moves (SLOW PACED DRAMA).
 #pragma once
 #include "scene.h"
 namespace rk {

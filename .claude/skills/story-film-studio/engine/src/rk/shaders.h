@@ -146,6 +146,14 @@ in vec2 vUv; out vec4 o; uniform sampler2D t; uniform float expo, thr; void main
 inline const char* BLUR_FS = GLV R"(
 in vec2 vUv; out vec4 o; uniform sampler2D t; uniform vec2 dir; void main(){ vec3 c = texture(t, vUv).rgb * 0.227027; c += (texture(t, vUv + dir * 1.384615).rgb + texture(t, vUv - dir * 1.384615).rgb) * 0.316216; c += (texture(t, vUv + dir * 3.230769).rgb + texture(t, vUv - dir * 3.230769).rgb) * 0.070270; o = vec4(c, 1.0); }
 )";
+// camera motion blur on the finished picture: every point is found again in 3D from its depth and smeared along the way it goes while the shutter is open
+inline const char* SMEAR_FS = R"(
+in vec2 vUv; out vec4 o; uniform sampler2D t, tD, tCap; uniform mat4 inv, A, B; uniform vec4 capR; uniform float capOn;
+vec2 uvOf(mat4 m, vec4 p, vec2 d){ vec4 q = m * p; return q.w > 1e-4 ? q.xy / q.w * 0.5 + 0.5 : d; }
+void main(){ vec4 p = inv * vec4(vec3(vUv, texture(tD, vUv).r) * 2.0 - 1.0, 1.0); p /= p.w; vec2 a = uvOf(A, p, vUv), b = uvOf(B, p, vUv), v = b - a; float l = length(v); vec3 c = texture(t, vUv).rgb;
+  if (l > 0.0012) { v *= min(1.0, 0.30 / l); float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5; vec3 s = vec3(0.0); const int N = 28; for (int k = 0; k < N; k++) { vec2 u = clamp(vUv + v * ((float(k) + 0.5 + j) / float(N) - 0.5), 0.001, 0.999); vec3 q = texture(t, u).rgb; s += q * q; } c = mix(c, sqrt(s / float(N)), smoothstep(0.0012, 0.004, l)); }
+  if (capOn > 0.5 && vUv.y >= capR.y && vUv.y <= capR.w) { vec4 g = texture(tCap, vec2(vUv.x, 1.0 - (vUv.y - capR.y) / (capR.w - capR.y))); c = c * (1.0 - g.a) + g.rgb; } o = vec4(c, 1.0); }
+)";
 inline const char* FINAL_FS = R"(
 in vec2 vUv; out vec4 o; uniform sampler2D t, tD, tAO, b1, b2, b3, tCap; uniform vec4 capR; uniform vec3 airK; uniform float capOn, soft, expo, sat, bloomK, vig, inkK, fade, flash, lift, aoK; uniform vec2 px, shade; uniform vec3 inkCol, aoCol;
 vec3 enc(vec3 c){ return mix(c * 12.92, 1.055 * pow(max(c, 0.0), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }

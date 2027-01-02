@@ -272,11 +272,11 @@ struct Actor::Impl {
       want.y += now.f.squeeze * 1.5; reachFor(want, 1.25 * ball + 4); moveHand(now.f.s, !i, (want - Acting::handOf(now.f.s, !i)) * now.grip[i].on); }
     for (int i = 0; i < 2; i++) { pressPoint(now, i, parent, cam.pos, p, X, Z); if (now.f.slam > 0 && now.press[i].on < 0.5) stiffen(i ? now.f.s.armR : now.f.s.armL, 0.85 * clamp(now.f.slam)); }
     pull = o.seated && !now.f.buckleBack ? std::max(thighs > 0 ? 0.15 : 0.0, 0.24 * clamp(now.f.slam)) : 0; if (pull > 0) { const mat4 at0 = world * pivot->matrix(); const double k = clamp(1 - pull / std::max(0.6, length(p - cam.pos)), 0.5, 1.0); card->local = inverse(at0) * mat4::translate(cam.pos) * mat4::scale({k, k, k}) * mat4::translate(-cam.pos) * at0 * flat; }   // seen from the side he sits in front of the cheeks of a deep seat and its headrest, not half inside them
-    { double px = s * 960 / std::tan(rad(cam.fov) / 2) / std::max(0.3, dist); now.f.bold = boldFor(px); now.f.close = closeFor(px); }
+    { double px = s * viewHalf / std::tan(rad(cam.fov) / 2) / std::max(0.3, dist); now.f.bold = boldFor(px); now.f.close = closeFor(px); }
     carryShades(*act.who, now.f); if (now.f.inHand > 0) { reachFor(shadesAt(*act.who, now.f).p, 150); reachFor(Acting::handOf(now.f.s, false), 40); lifts.push_back({now.f.s.armR[0][0], Acting::handOf(now.f.s, false).x, lerp(1, clamp(1 - 0.42 / std::max(0.6, dist), 0.3, 1.0), smoothstep(0, 0.12, now.f.inHand)), 60.0}); }     // in front of the bolster of the seat
     if (now.spin != 0) { const vec2 m = now.hang ? (Acting::handOf(now.f.s, true) + Acting::handOf(now.f.s, false)) * 0.5 : middleOf(*act.who, now.f.s); const vec3 C{m.x * s, -m.y * s, 0}; card->local = mat4::translate(C) * mat4::rotate(quat::axis({0, 0, 1}, -rad(now.spin))) * mat4::translate(-C) * card->local.value(); }
     if (now.squash != 0) { const vec3 C{0, -air, 0}; card->local = mat4::translate(C) * mat4::scale({1 + now.squash * 0.7, 1 - now.squash, 1}) * mat4::translate(-C) * card->local.value(); }     // flattened against the pavement
-    canvasFor(s * 960 / std::tan(rad(cam.fov) / 2) / std::max(0.3, dist));
+    canvasFor(s * viewHalf / std::tan(rad(cam.fov) / 2) / std::max(0.3, dist));
     long step = (long)std::floor(t * o.fps + 1e-6); if (o.fps >= 30 || now.walk.on || step != last) {
       last = step; double ang = std::atan2(w.sunDir.y * 0.8, -(w.sunDir.x * std::cos(heading) - w.sunDir.z * std::sin(heading))) * 180 / PI; Light L = lightFrom(w.look.face, ang - now.spin);
       draw(map, now.f, L, nearCard ? Layer::Body : Layer::All); if (nearCard) draw(nearMap, now.f, L, Layer::Near);
